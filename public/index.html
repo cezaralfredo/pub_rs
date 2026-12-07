@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/style.css?v=3.4.0">
+  <link rel="stylesheet" href="css/style.css?v=3.5.0">
 </head>
 <body class="dark-theme">
 
@@ -477,13 +477,14 @@
                   <select id="form-design-template-select" class="control-input">
                     <option value="auto" selected>✨ Automático (Escolhe pelo Arquétipo Editorial)</option>
                     <option value="editorial-dark">🌑 Editorial Dark (Foto Cheia + Degradê)</option>
-                    <option value="editorial-light">📰 Revista Light (Papel Creme + Foto Emoldurada)</option>
-                    <option value="split-screen">◧ Split-Screen 50/50 (Imagem + Bloco da Marca)</option>
                     <option value="bold-impact">⚡ Bold Impact / Brutalista (Tipografia Gigante)</option>
-                    <option value="glass-tech">🧊 Glassmorphism Tech (Cartão Translúcido)</option>
-                    <option value="quote-authority">❝ Quote Autoridade (Aspas Gigantes & Tese)</option>
-                    <option value="data-kpi">📊 Data / KPI Destaque (Número Gigante E-E-A-T)</option>
-                    <option value="magazine-cover">🏛️ Capa de Revista (Masthead Editorial)</option>
+                    <option value="news-alert">🚨 Jornalístico (Pílula + Manchete à Direita)</option>
+                    <option value="luxury-serif">👑 Editorial Luxo (Playfair + Destaque Dourado)</option>
+                    <option value="viral-hook">🔥 Gancho Viral (Kicker + Hero Gigante Black)</option>
+                    <option value="glass-frame">🪟 Moldura Glass (Borda Fina + Serifa Caixa Alta)</option>
+                    <option value="dual-side">✍️ Editorial Script (Sans Esquerda + Manuscrito Direita)</option>
+                    <option value="script-mix">✨ Script Pessoal (Sans + Caligrafia + Assinatura)</option>
+                    <option value="golden-serif">🏆 Clássico Dourado (Vinheta + Serifa Dourada)</option>
                   </select>
                 </div>
               </div>
@@ -907,33 +908,37 @@
               <span class="tpl-swatch" style="background: linear-gradient(135deg, #090f1f 0%, #1e293b 100%); border-bottom: 3px solid #38bdf8;">🌑</span>
               <span class="tpl-name">Editorial Dark</span>
             </button>
-            <button type="button" class="design-tpl-card" data-template="editorial-light">
-              <span class="tpl-swatch" style="background: linear-gradient(135deg, #f8f6f1 0%, #e7e2d8 100%); color: #0f172a; border-bottom: 3px solid #0f172a;">📰</span>
-              <span class="tpl-name">Revista Light</span>
-            </button>
-            <button type="button" class="design-tpl-card" data-template="split-screen">
-              <span class="tpl-swatch" style="background: linear-gradient(90deg, #0d152a 50%, #0284c7 50%); border-bottom: 3px solid #38bdf8;">◧</span>
-              <span class="tpl-name">Split 50/50</span>
-            </button>
             <button type="button" class="design-tpl-card" data-template="bold-impact">
               <span class="tpl-swatch" style="background: linear-gradient(135deg, #111827 0%, #000000 100%); border-bottom: 3px solid #f59e0b;">⚡</span>
               <span class="tpl-name">Bold Impact</span>
             </button>
-            <button type="button" class="design-tpl-card" data-template="glass-tech">
-              <span class="tpl-swatch" style="background: linear-gradient(135deg, #0f172a 0%, #312e81 100%); border-bottom: 3px solid #818cf8;">🧊</span>
-              <span class="tpl-name">Glass Tech</span>
+            <button type="button" class="design-tpl-card" data-template="news-alert">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #18181b 0%, #450a0a 100%); border-bottom: 3px solid #e11d48;">🚨</span>
+              <span class="tpl-name">Jornalístico</span>
             </button>
-            <button type="button" class="design-tpl-card" data-template="quote-authority">
-              <span class="tpl-swatch" style="background: linear-gradient(135deg, #0b132b 0%, #1c2541 100%); border-bottom: 3px solid #10b981;">❝</span>
-              <span class="tpl-name">Quote Tese</span>
+            <button type="button" class="design-tpl-card" data-template="luxury-serif">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #3b332b 0%, #1f1a16 100%); border-bottom: 3px solid #f5e29c;">👑</span>
+              <span class="tpl-name">Editorial Luxo</span>
             </button>
-            <button type="button" class="design-tpl-card" data-template="data-kpi">
-              <span class="tpl-swatch" style="background: linear-gradient(135deg, #050b18 0%, #0f2942 100%); border-bottom: 3px solid #00d2ff;">📊</span>
-              <span class="tpl-name">Data / KPI</span>
+            <button type="button" class="design-tpl-card" data-template="viral-hook">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-bottom: 3px solid #f8fafc;">🔥</span>
+              <span class="tpl-name">Gancho Viral</span>
             </button>
-            <button type="button" class="design-tpl-card" data-template="magazine-cover">
-              <span class="tpl-swatch" style="background: linear-gradient(135deg, #18181b 0%, #27272a 100%); border-bottom: 3px solid #e11d48;">🏛️</span>
-              <span class="tpl-name">Capa Revista</span>
+            <button type="button" class="design-tpl-card" data-template="glass-frame">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #27272a 0%, #18181b 100%); border: 1px solid rgba(255,255,255,0.45); border-bottom: 3px solid #e4e4e7;">🪟</span>
+              <span class="tpl-name">Moldura Glass</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="dual-side">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #3f3b3a 0%, #262322 100%); border-bottom: 3px solid #d6d3d1;">✍️</span>
+              <span class="tpl-name">Editorial Script</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="script-mix">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #44372d 0%, #231c17 100%); border-bottom: 3px solid #fde68a;">✨</span>
+              <span class="tpl-name">Script Pessoal</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="golden-serif">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #061026 0%, #020612 100%); border-bottom: 3px solid #d4af37;">🏆</span>
+              <span class="tpl-name">Clássico Dourado</span>
             </button>
           </div>
           <div id="design-studio-status" class="design-studio-status hidden"></div>
@@ -2098,6 +2103,6 @@
   <div id="toast-container" class="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/app.js?v=3.4.0"></script>
+  <script src="js/app.js?v=3.5.0"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 const sharp = require('sharp');
 
 /**
- * Motor Modular de Templates Visuais do Social360 Studio
- * 8 layouts profissionais distintos para Posts (16:9, 4:5, 1:1, 9:16) e Carrosséis (4:5 + PDF)
- * com suporte a Paletas de Cor (Marca, Dark, Light, Vibrante) e Auto-seleção por Arquétipo.
+ * Motor Modular de Templates Visuais do Social360 Studio (v2 — Designer Pack)
+ * 9 layouts profissionais distintos para Posts (16:9, 4:5, 1:1, 9:16) e Carrosséis (4:5 + PDF)
+ * usando Google Fonts reais instaladas no container (Playfair Display, Montserrat, Dancing Script, Caveat, Great Vibes).
  */
 
 const DESIGN_TEMPLATES = [
@@ -16,73 +16,87 @@ const DESIGN_TEMPLATES = [
     previewAccent: '#38bdf8'
   },
   {
-    id: 'editorial-light',
-    name: 'Revista Light',
-    icon: '📰',
-    tagline: 'Fundo papel creme, foto emoldurada e alto contraste',
-    previewBg: 'linear-gradient(135deg, #f8f6f1 0%, #e7e2d8 100%)',
-    previewAccent: '#0f172a'
-  },
-  {
-    id: 'split-screen',
-    name: 'Split-Screen 50/50',
-    icon: '◧',
-    tagline: 'Metade imagem limpa, metade bloco editorial da marca',
-    previewBg: 'linear-gradient(90deg, #0d152a 50%, #0284c7 50%)',
-    previewAccent: '#38bdf8'
-  },
-  {
     id: 'bold-impact',
     name: 'Bold Impact',
     icon: '⚡',
-    tagline: 'Tipografia gigante com tarja marca-texto de alto CTR',
+    tagline: 'Tipografia gigante brutalista com tarja marca-texto',
     previewBg: 'linear-gradient(135deg, #111827 0%, #000000 100%)',
     previewAccent: '#f59e0b'
   },
   {
-    id: 'glass-tech',
-    name: 'Glassmorphism Tech',
-    icon: '🧊',
-    tagline: 'Cartão translúcido centralizado sobre fundo desfocado',
-    previewBg: 'linear-gradient(135deg, #0f172a 0%, #312e81 100%)',
-    previewAccent: '#818cf8'
-  },
-  {
-    id: 'quote-authority',
-    name: 'Quote Autoridade',
-    icon: '❝',
-    tagline: 'Tese editorial com aspas gigantes e assinatura da marca',
-    previewBg: 'linear-gradient(135deg, #0b132b 0%, #1c2541 100%)',
-    previewAccent: '#10b981'
-  },
-  {
-    id: 'data-kpi',
-    name: 'Data / KPI Destaque',
-    icon: '📊',
-    tagline: 'Número ou métrica gigante no topo (E-E-A-T & ROI)',
-    previewBg: 'linear-gradient(135deg, #050b18 0%, #0f2942 100%)',
-    previewAccent: '#00d2ff'
-  },
-  {
-    id: 'magazine-cover',
-    name: 'Capa de Revista',
-    icon: '🏛️',
-    tagline: 'Masthead no topo, selo de edição e composição editorial',
-    previewBg: 'linear-gradient(135deg, #18181b 0%, #27272a 100%)',
+    id: 'news-alert',
+    name: 'Jornalístico',
+    icon: '🚨',
+    tagline: 'Pílula destaque + manchete à direita alternando Light e Bold',
+    previewBg: 'linear-gradient(135deg, #18181b 0%, #450a0a 100%)',
     previewAccent: '#e11d48'
+  },
+  {
+    id: 'luxury-serif',
+    name: 'Editorial Luxo',
+    icon: '👑',
+    tagline: 'Playfair Display centralizada com destaque dourado e linha guia',
+    previewBg: 'linear-gradient(135deg, #3b332b 0%, #1f1a16 100%)',
+    previewAccent: '#f5e29c'
+  },
+  {
+    id: 'viral-hook',
+    name: 'Gancho Viral',
+    icon: '🔥',
+    tagline: 'Kicker fino + palavra-hero gigante em Montserrat Black',
+    previewBg: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+    previewAccent: '#f8fafc'
+  },
+  {
+    id: 'glass-frame',
+    name: 'Moldura Glass',
+    icon: '🪟',
+    tagline: 'Moldura fina transparente sobre a foto com serifa em caixa alta',
+    previewBg: 'linear-gradient(135deg, #27272a 0%, #18181b 100%)',
+    previewAccent: '#e4e4e7'
+  },
+  {
+    id: 'dual-side',
+    name: 'Editorial Script',
+    icon: '✍️',
+    tagline: 'Composição assimétrica: Sans à esquerda + manuscrito à direita',
+    previewBg: 'linear-gradient(135deg, #3f3b3a 0%, #262322 100%)',
+    previewAccent: '#d6d3d1'
+  },
+  {
+    id: 'script-mix',
+    name: 'Script Pessoal',
+    icon: '✨',
+    tagline: 'Mix de Montserrat com caligrafia central e assinatura cursiva',
+    previewBg: 'linear-gradient(135deg, #44372d 0%, #231c17 100%)',
+    previewAccent: '#fde68a'
+  },
+  {
+    id: 'golden-serif',
+    name: 'Clássico Dourado',
+    icon: '🏆',
+    tagline: 'Vinheta azul-noite + serifa poética dourada (Itálico & Bold)',
+    previewBg: 'linear-gradient(135deg, #061026 0%, #020617 100%)',
+    previewAccent: '#d4af37'
   }
 ];
 
 const ARCHETYPE_TO_TEMPLATE = {
-  case: 'data-kpi',
-  contraintuitivo: 'bold-impact',
+  dica: 'viral-hook',
+  opiniao: 'dual-side',
   mito: 'bold-impact',
-  visao_executiva: 'editorial-light',
-  deep_dive: 'glass-tech',
-  opiniao: 'quote-authority',
-  mercado_brasil: 'magazine-cover',
-  dica: 'split-screen'
+  case: 'luxury-serif',
+  visao_executiva: 'glass-frame',
+  deep_dive: 'editorial-dark',
+  contraintuitivo: 'golden-serif',
+  mercado_brasil: 'news-alert'
 };
+
+const FONT_SERIF = "'Playfair Display', 'DejaVu Serif', Georgia, serif";
+const FONT_SANS = "'Montserrat', 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif";
+const FONT_SCRIPT_BOLD = "'Dancing Script', 'Caveat', 'DejaVu Serif', cursive";
+const FONT_HAND = "'Caveat', 'Dancing Script', 'DejaVu Serif', cursive";
+const FONT_SIGNATURE = "'Great Vibes', 'Dancing Script', 'DejaVu Serif', cursive";
 
 function resolveDesignTemplateId(requestedTemplate, archetype) {
   const clean = (requestedTemplate || 'auto').trim().toLowerCase();
@@ -121,48 +135,6 @@ function wrapFullText(text, maxCharsPerLine = 26) {
   return lines;
 }
 
-function parseDualFontTitle(rawTitle, maxCharsHeadline = 22, maxCharsKicker = 26) {
-  const clean = (rawTitle || 'Artigo em Destaque').trim();
-  const separatorMatch = clean.match(/^([^:—]+?)(?:\s*:\s*|\s+[—\-]\s+)(.+)$/);
-  if (separatorMatch) {
-    const kickerRaw = separatorMatch[1].trim();
-    const mainRaw = separatorMatch[2].trim();
-    if (kickerRaw.length <= 55) {
-      return {
-        hasKicker: true,
-        kickerLines: wrapFullText(kickerRaw, maxCharsKicker),
-        headlineLines: wrapFullText(mainRaw, maxCharsHeadline)
-      };
-    }
-  }
-  const allLines = wrapFullText(clean, maxCharsHeadline);
-  if (allLines.length <= 1) {
-    return { hasKicker: false, kickerLines: [], headlineLines: allLines };
-  }
-  return {
-    hasKicker: true,
-    kickerLines: [allLines[0]],
-    headlineLines: allLines.slice(1)
-  };
-}
-
-/**
- * Extrai um KPI / estatística marcante de dataAnchor ou do título para o template Data/KPI.
- */
-function extractKpiMetric(title = '', dataAnchor = '') {
-  const combined = `${dataAnchor || ''} ${title || ''}`;
-  const match = combined.match(/([+\-]?\d+(?:[.,]\d+)?\s*(?:%|x|X|mil|M|B|k|K|anos|dias|horas)|R\$\s*\d+(?:[.,]\d+)?[kKmMbB]?|\$\s*\d+(?:[.,]\d+)?[kKmMbB]?)/);
-  if (match && match[1]) {
-    const raw = match[1].trim();
-    let label = 'DADO DE IMPACTO';
-    if (raw.includes('%')) label = 'TAXA / IMPACTO ANALÍTICO';
-    else if (/x/i.test(raw)) label = 'FATOR DE ESCALA & ROI';
-    else if (raw.includes('R$') || raw.includes('$')) label = 'INDICADOR FINANCEIRO';
-    return { metric: raw.toUpperCase(), label };
-  }
-  return { metric: '360°', label: 'ANÁLISE ESTRATÉGICA' };
-}
-
 /**
  * Resolve paleta de cores coerente conforme o tema escolhido (brand, dark, light, vibrant).
  */
@@ -176,12 +148,13 @@ function resolvePalette(clientColors = [], colorTheme = 'brand') {
       mode: 'light',
       bgPrimary: '#F7F5F0',
       bgSecondary: '#ECE8DF',
-      surface: '#FFFFFF',
       primary: c0,
       accent: c0,
+      gold: '#D4AF37',
+      newsRed: '#DC2626',
       textPrimary: '#0F172A',
       textSecondary: '#475569',
-      border: 'rgba(15, 23, 42, 0.12)'
+      border: 'rgba(15, 23, 42, 0.14)'
     };
   }
   if (colorTheme === 'vibrant') {
@@ -189,9 +162,10 @@ function resolvePalette(clientColors = [], colorTheme = 'brand') {
       mode: 'dark',
       bgPrimary: '#13072E',
       bgSecondary: '#220E4A',
-      surface: 'rgba(255, 255, 255, 0.08)',
       primary: '#EC4899',
       accent: '#F59E0B',
+      gold: '#FDE047',
+      newsRed: '#F43F5E',
       textPrimary: '#FFFFFF',
       textSecondary: '#E2E8F0',
       border: 'rgba(245, 158, 11, 0.45)'
@@ -202,52 +176,102 @@ function resolvePalette(clientColors = [], colorTheme = 'brand') {
       mode: 'dark',
       bgPrimary: '#060A14',
       bgSecondary: '#0F172A',
-      surface: 'rgba(15, 23, 42, 0.82)',
       primary: '#38BDF8',
       accent: '#38BDF8',
+      gold: '#F5E29C',
+      newsRed: '#E11D48',
       textPrimary: '#F8FAFC',
       textSecondary: '#94A3B8',
       border: 'rgba(56, 189, 248, 0.35)'
     };
   }
-  // 'brand' (padrão)
   return {
     mode: 'dark',
     bgPrimary: '#070B16',
     bgSecondary: c1.startsWith('#') ? c1 : '#0D152A',
-    surface: 'rgba(13, 21, 42, 0.84)',
     primary: c0,
     accent: c2,
+    gold: '#F5E29C',
+    newsRed: '#E11D48',
     textPrimary: '#FFFFFF',
     textSecondary: '#CBD5E1',
-    border: 'rgba(255, 255, 255, 0.16)'
+    border: 'rgba(255, 255, 255, 0.18)'
   };
 }
 
 /**
- * Helper: cria imagem com cantos arredondados via máscara SVG em Sharp.
+ * Helper: escolhe a palavra mais marcante de uma linha para destaque (número/ano ou palavra longa).
  */
-async function createRoundedImageBuffer(inputBuffer, width, height, radius = 24) {
-  const resized = await sharp(inputBuffer)
-    .resize(width, height, { fit: 'cover', position: 'center' })
-    .png()
-    .toBuffer();
-
-  if (radius <= 0) return resized;
-
-  const mask = Buffer.from(
-    `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="${width}" height="${height}" rx="${radius}" ry="${radius}" fill="#ffffff"/></svg>`
-  );
-
-  return sharp(resized)
-    .composite([{ input: mask, blend: 'dest-in' }])
-    .png()
-    .toBuffer();
+function pickHighlightWord(line) {
+  const words = (line || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return { before: '', highlight: words[0] || '', after: '' };
+  let idx = words.findIndex(w => /\d/.test(w));
+  if (idx === -1) {
+    // Última palavra com >= 4 caracteres (ou última palavra)
+    for (let i = words.length - 1; i >= 0; i--) {
+      if (words[i].replace(/[^a-zA-ZÀ-ÿ]/g, '').length >= 4) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx === -1) idx = words.length - 1;
+  }
+  return {
+    before: words.slice(0, idx).join(' '),
+    highlight: words[idx],
+    after: words.slice(idx + 1).join(' ')
+  };
 }
 
 /**
- * Renderiza um Post completo em Sharp usando um dos 8 Templates Visuais.
- * Retorna Buffer PNG pronto para salvar em .webp e .jpg.
+ * Divide título em 3 partes inteligentes para layouts em pirâmide / sanduíche (viral-hook, script-mix).
+ */
+function splitTitleIntoThree(rawTitle, description = '') {
+  const clean = (rawTitle || 'Descubra o novo padrão').trim();
+  const sep = clean.match(/^([^:—?]+?[?]?)(?:\s*:\s*|\s+[—\-]\s+)(.+)$/);
+  if (sep) {
+    const partA = sep[1].trim();
+    const partB = sep[2].trim();
+    const bWords = partB.split(/\s+/);
+    if (bWords.length >= 4) {
+      return {
+        top: partA,
+        hero: bWords.slice(0, 3).join(' '),
+        bottom: bWords.slice(3).join(' ')
+      };
+    }
+    return {
+      top: partA,
+      hero: partB,
+      bottom: (description || '').split(/[.!?]/)[0].trim().slice(0, 56) || 'SINAIS QUE VOCÊ NÃO DEVE IGNORAR'
+    };
+  }
+
+  const words = clean.split(/\s+/).filter(Boolean);
+  if (words.length <= 4) {
+    return {
+      top: words.slice(0, 1).join(' '),
+      hero: words.slice(1).join(' ') || clean,
+      bottom: (description || '').split(/[.!?]/)[0].trim().slice(0, 56) || 'SAIBA MAIS NA LEGENDA'
+    };
+  }
+  if (words.length <= 7) {
+    return {
+      top: words.slice(0, 3).join(' '),
+      hero: words.slice(3, 5).join(' '),
+      bottom: words.slice(5).join(' ') || (description || '').split(/[.!?]/)[0].trim().slice(0, 56)
+    };
+  }
+  return {
+    top: words.slice(0, 3).join(' '),
+    hero: words.slice(3, 6).join(' '),
+    bottom: words.slice(6, 12).join(' ')
+  };
+}
+
+/**
+ * Renderiza um Post completo em Sharp usando um dos 9 Templates Visuais.
+ * Retorna Buffer PNG pronto para salvar em .webp e .jpg (ou null para editorial-dark clássico).
  */
 async function renderPostWithTemplate({
   templateId = 'editorial-dark',
@@ -257,195 +281,27 @@ async function renderPostWithTemplate({
   height,
   format,
   title,
+  description = '',
   brandName,
   brandHandle,
   colors = [],
   footerText,
   dataAnchor = '',
-  categoryLabel = 'INSIGHT EDITORIAL'
+  categoryLabel = 'DESTAQUE'
 }) {
   const tpl = resolveDesignTemplateId(templateId);
   const pal = resolvePalette(colors, colorTheme);
   const cleanBrand = escapeXml((brandName || 'Marca').toUpperCase());
-  const cleanHandle = escapeXml(brandHandle || '');
+  const rawHandle = brandHandle || `@${(brandName || 'marca').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+  const cleanHandle = escapeXml(rawHandle);
   const cleanFooter = escapeXml(footerText || `${brandName || 'Social360'}  •  Conteúdo Estratégico`);
-  const cleanCategory = escapeXml((categoryLabel || 'INSIGHT EDITORIAL').toUpperCase());
+  const cleanCategory = escapeXml((categoryLabel || 'DESTAQUE').toUpperCase().slice(0, 22));
   const isLandscape = width > height;
   const isStories = format === 'instagram_stories_reels_9x16';
   const isSquare = width === height;
 
   // =========================================================================
-  // 1. REVISTA / EDITORIAL LIGHT (Fundo papel creme + foto emoldurada + tinta escura)
-  // =========================================================================
-  if (tpl === 'editorial-light') {
-    const bgColor = colorTheme === 'dark' ? '#0B1120' : '#F7F5F0';
-    const inkColor = colorTheme === 'dark' ? '#F8FAFC' : '#111827';
-    const mutedColor = colorTheme === 'dark' ? '#94A3B8' : '#4B5563';
-    const accent = colorTheme === 'vibrant' ? '#E11D48' : pal.primary;
-    const ruleColor = colorTheme === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(17,24,39,0.14)';
-
-    const pad = isLandscape ? 52 : 64;
-    let imgW, imgH, imgLeft, imgTop;
-    let textX, textYStart, maxChars, fontSize, lineH;
-
-    if (isLandscape) {
-      imgW = Math.round(width * 0.44);
-      imgH = height - pad * 2 - 48;
-      imgLeft = width - pad - imgW;
-      imgTop = pad + 44;
-      textX = pad;
-      textYStart = pad + 115;
-      maxChars = 22;
-      fontSize = 44;
-      lineH = 54;
-    } else {
-      imgW = width - pad * 2;
-      imgH = isStories ? 760 : (isSquare ? 480 : 620);
-      imgLeft = pad;
-      imgTop = isStories ? 180 : 128;
-      textX = pad;
-      textYStart = imgTop + imgH + (isStories ? 95 : 68);
-      maxChars = isSquare ? 25 : 22;
-      fontSize = isStories ? 62 : (isSquare ? 48 : 56);
-      lineH = Math.round(fontSize * 1.22);
-    }
-
-    const photoCard = await createRoundedImageBuffer(inputBuffer, imgW, imgH, 20);
-    const { hasKicker, kickerLines, headlineLines } = parseDualFontTitle(title, maxChars, maxChars + 4);
-    const allTotalLines = kickerLines.length + headlineLines.length;
-    if (allTotalLines > 5) {
-      fontSize = Math.round(fontSize * 0.84);
-      lineH = Math.round(fontSize * 1.2);
-    }
-
-    let curY = textYStart;
-    const kickerSvg = hasKicker ? kickerLines.map(line => {
-      const y = curY;
-      curY += Math.round(lineH * 0.82);
-      return `<text x="${textX}" y="${y}" font-family="'DejaVu Serif', Georgia, serif" font-style="italic" font-size="${Math.round(fontSize * 0.72)}" fill="${accent}">${escapeXml(line)}</text>`;
-    }).join('') : '';
-
-    if (hasKicker) curY += 10;
-
-    const headSvg = headlineLines.map(line => {
-      const y = curY;
-      curY += lineH;
-      return `<text x="${textX}" y="${y}" font-family="'Liberation Sans', 'DejaVu Sans', Arial, sans-serif" font-weight="800" font-size="${fontSize}" fill="${inkColor}" letter-spacing="-0.8">${escapeXml(line)}</text>`;
-    }).join('');
-
-    const headerY = isStories ? 115 : 74;
-    const footerY = height - (isStories ? 90 : 44);
-
-    const svg = Buffer.from(`
-      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="${bgColor}" />
-        <!-- Cabeçalho Editorial -->
-        <text x="${pad}" y="${headerY}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="800" font-size="20" fill="${inkColor}" letter-spacing="3">${cleanBrand}</text>
-        <text x="${width - pad}" y="${headerY}" text-anchor="end" font-family="'Liberation Sans', Arial, sans-serif" font-weight="700" font-size="16" fill="${accent}" letter-spacing="2">${cleanCategory}</text>
-        <line x1="${pad}" y1="${headerY + 18}" x2="${width - pad}" y2="${headerY + 18}" stroke="${ruleColor}" stroke-width="2" />
-
-        <!-- Barra de destaque antes do texto -->
-        <rect x="${textX}" y="${textYStart - Math.round(fontSize * 0.95)}" width="64" height="5" rx="2.5" fill="${accent}" />
-        ${kickerSvg}
-        ${headSvg}
-
-        <!-- Rodapé -->
-        <line x1="${pad}" y1="${footerY - 28}" x2="${width - pad}" y2="${footerY - 28}" stroke="${ruleColor}" stroke-width="1.5" />
-        <text x="${pad}" y="${footerY}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="600" font-size="18" fill="${mutedColor}">${cleanFooter}</text>
-        ${cleanHandle ? `<text x="${width - pad}" y="${footerY}" text-anchor="end" font-family="'Liberation Sans', Arial, sans-serif" font-weight="700" font-size="18" fill="${accent}">${cleanHandle}</text>` : ''}
-      </svg>
-    `);
-
-    return sharp(svg)
-      .composite([{ input: photoCard, left: imgLeft, top: imgTop }])
-      .png()
-      .toBuffer();
-  }
-
-  // =========================================================================
-  // 2. SPLIT-SCREEN 50/50 (Metade imagem nítida + Metade bloco sólido da marca)
-  // =========================================================================
-  if (tpl === 'split-screen') {
-    const panelBg = colorTheme === 'light' ? '#FFFFFF' : pal.bgPrimary;
-    const textCol = colorTheme === 'light' ? '#0F172A' : '#FFFFFF';
-    const subCol = colorTheme === 'light' ? '#475569' : '#94A3B8';
-    const accent = pal.accent;
-
-    let imgW, imgH, imgLeft, imgTop;
-    let panelX, panelY, panelW, panelH;
-
-    if (isLandscape) {
-      panelW = Math.round(width * 0.54);
-      panelH = height;
-      panelX = 0;
-      panelY = 0;
-      imgW = width - panelW;
-      imgH = height;
-      imgLeft = panelW;
-      imgTop = 0;
-    } else {
-      imgW = width;
-      imgH = isStories ? Math.round(height * 0.45) : Math.round(height * 0.48);
-      imgLeft = 0;
-      imgTop = 0;
-      panelX = 0;
-      panelY = imgH;
-      panelW = width;
-      panelH = height - imgH;
-    }
-
-    const photoSlice = await sharp(inputBuffer)
-      .resize(imgW, imgH, { fit: 'cover', position: 'center' })
-      .png()
-      .toBuffer();
-
-    const padX = isLandscape ? 54 : 68;
-    const maxChars = isLandscape ? 20 : (isSquare ? 24 : 21);
-    let fontSize = isLandscape ? 44 : (isStories ? 64 : (isSquare ? 48 : 56));
-    const lines = wrapFullText(title, maxChars);
-    if (lines.length > 4) fontSize = Math.round(fontSize * 0.82);
-    const lineH = Math.round(fontSize * 1.2);
-
-    const textBlockH = lines.length * lineH;
-    const textStartY = panelY + Math.round((panelH - textBlockH) / 2) + Math.round(fontSize * 0.55);
-
-    const headSvg = lines.map((line, i) =>
-      `<text x="${panelX + padX}" y="${textStartY + i * lineH}" font-family="'Liberation Sans', 'DejaVu Sans', Arial, sans-serif" font-weight="800" font-size="${fontSize}" fill="${textCol}" letter-spacing="-0.6">${escapeXml(line)}</text>`
-    ).join('');
-
-    const svg = Buffer.from(`
-      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-        <rect x="${panelX}" y="${panelY}" width="${panelW}" height="${panelH}" fill="${panelBg}" />
-        <!-- Barra de acento na divisão -->
-        ${isLandscape
-          ? `<rect x="${panelW - 6}" y="0" width="6" height="${height}" fill="${accent}" />`
-          : `<rect x="0" y="${panelY}" width="${width}" height="8" fill="${accent}" />`
-        }
-        <!-- Marca + Pill -->
-        <rect x="${panelX + padX}" y="${panelY + 46}" width="12" height="28" rx="3" fill="${accent}" />
-        <text x="${panelX + padX + 24}" y="${panelY + 67}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="800" font-size="20" fill="${textCol}" letter-spacing="2.5">${cleanBrand}</text>
-
-        <!-- Manchete centralizada verticalmente no painel -->
-        ${headSvg}
-
-        <!-- Rodapé -->
-        <text x="${panelX + padX}" y="${height - (isStories ? 76 : 42)}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="600" font-size="18" fill="${subCol}">${cleanFooter}</text>
-      </svg>
-    `);
-
-    return sharp({
-      create: { width, height, channels: 4, background: { r: 7, g: 11, b: 22, alpha: 1 } }
-    })
-      .composite([
-        { input: photoSlice, left: imgLeft, top: imgTop },
-        { input: svg, left: 0, top: 0 }
-      ])
-      .png()
-      .toBuffer();
-  }
-
-  // =========================================================================
-  // 3. BOLD IMPACT / BRUTALISTA (Tipografia gigante + tarja marca-texto)
+  // 1. BOLD IMPACT / BRUTALISTA (MANTIDO)
   // =========================================================================
   if (tpl === 'bold-impact') {
     const bgBase = colorTheme === 'light' ? '#F8FAFC' : '#090D16';
@@ -461,7 +317,7 @@ async function renderPostWithTemplate({
 
     const pad = isLandscape ? 64 : 76;
     const maxChars = isLandscape ? 19 : (isSquare ? 17 : 15);
-    let fontSize = isLandscape ? 62 : (isStories ? 86 : (isSquare ? 68 : 76));
+    let fontSize = isLandscape ? 60 : (isStories ? 82 : (isSquare ? 66 : 74));
     const lines = wrapFullText(title, maxChars);
     if (lines.length > 4) fontSize = Math.round(fontSize * 0.8);
     if (lines.length > 6) fontSize = Math.round(fontSize * 0.82);
@@ -474,339 +330,579 @@ async function renderPostWithTemplate({
       const y = startY + idx * lineH;
       const isHighlight = idx === 0 || (lines.length >= 3 && idx === lines.length - 1);
       if (isHighlight) {
-        const approxW = Math.min(width - pad * 2, Math.round(line.length * fontSize * 0.62) + 36);
+        const approxW = Math.min(width - pad * 2, Math.round(line.length * fontSize * 0.64) + 38);
         return `
           <rect x="${pad - 14}" y="${y - Math.round(fontSize * 0.86)}" width="${approxW}" height="${Math.round(fontSize * 1.12)}" rx="8" fill="${highlightBg}" />
-          <text x="${pad + 4}" y="${y}" font-family="'Liberation Sans', 'DejaVu Sans', Arial, sans-serif" font-weight="900" font-size="${fontSize}" fill="${highlightText}" letter-spacing="-1.2">${escapeXml(line.toUpperCase())}</text>
+          <text x="${pad + 4}" y="${y}" font-family="${FONT_SANS}" font-weight="900" font-size="${fontSize}" fill="${highlightText}" letter-spacing="-1.2">${escapeXml(line.toUpperCase())}</text>
         `;
       }
-      return `<text x="${pad}" y="${y}" font-family="'Liberation Sans', 'DejaVu Sans', Arial, sans-serif" font-weight="900" font-size="${fontSize}" fill="${textCol}" letter-spacing="-1.2">${escapeXml(line.toUpperCase())}</text>`;
+      return `<text x="${pad}" y="${y}" font-family="${FONT_SANS}" font-weight="900" font-size="${fontSize}" fill="${textCol}" letter-spacing="-1.2">${escapeXml(line.toUpperCase())}</text>`;
     }).join('');
 
     const overlaySvg = Buffer.from(`
       <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
         <rect width="100%" height="100%" fill="${bgBase}" fill-opacity="${colorTheme === 'light' ? '0.86' : '0.78'}" />
-        <!-- Moldura geométrica brutalista -->
         <rect x="28" y="28" width="${width - 56}" height="${height - 56}" fill="none" stroke="${highlightBg}" stroke-width="3" stroke-opacity="0.7" />
-        <!-- Badge topo -->
-        <rect x="${pad}" y="${isStories ? 120 : 62}" width="260" height="36" rx="4" fill="${highlightBg}" />
-        <text x="${pad + 16}" y="${(isStories ? 120 : 62) + 24}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="900" font-size="16" fill="${highlightText}" letter-spacing="2">${cleanBrand}</text>
-
+        <rect x="${pad}" y="${isStories ? 120 : 62}" width="${Math.min(340, cleanBrand.length * 14 + 44)}" height="36" rx="4" fill="${highlightBg}" />
+        <text x="${pad + 16}" y="${(isStories ? 120 : 62) + 24}" font-family="${FONT_SANS}" font-weight="900" font-size="16" fill="${highlightText}" letter-spacing="2">${cleanBrand}</text>
         ${linesSvg}
-
-        <!-- Barra inferior -->
         <line x1="${pad}" y1="${height - (isStories ? 130 : 88)}" x2="${width - pad}" y2="${height - (isStories ? 130 : 88)}" stroke="${textCol}" stroke-opacity="0.22" stroke-width="2" />
-        <text x="${pad}" y="${height - (isStories ? 88 : 54)}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="700" font-size="19" fill="${textCol}" fill-opacity="0.82">${cleanFooter}</text>
+        <text x="${pad}" y="${height - (isStories ? 88 : 54)}" font-family="${FONT_SANS}" font-weight="700" font-size="19" fill="${textCol}" fill-opacity="0.82">${cleanFooter}</text>
       </svg>
     `);
 
-    return sharp(bgPhoto)
-      .composite([{ input: overlaySvg, left: 0, top: 0 }])
-      .png()
-      .toBuffer();
+    return sharp(bgPhoto).composite([{ input: overlaySvg, left: 0, top: 0 }]).png().toBuffer();
   }
 
   // =========================================================================
-  // 4. GLASSMORPHISM TECH (Cartão translúcido centralizado sobre fundo desfocado)
+  // 2. JORNALÍSTICO / BREAKING NEWS (Ref 1: fundacaoais)
+  // Foto cheia + degradê inferior + pílula vermelha/acento à direita +
+  // manchete alinhada à direita alternando Montserrat Light/Regular e ExtraBold
   // =========================================================================
-  if (tpl === 'glass-tech') {
-    const blurredBg = await sharp(inputBuffer)
-      .resize(width, height, { fit: 'cover', position: 'center' })
-      .blur(26)
-      .modulate({ brightness: colorTheme === 'light' ? 0.92 : 0.5 })
-      .png()
-      .toBuffer();
-
-    const marginX = isLandscape ? 85 : 68;
-    const marginY = isStories ? 220 : (isLandscape ? 58 : 90);
-    const cardW = width - marginX * 2;
-    const cardH = height - marginY * 2;
-    const thumbH = isLandscape ? 0 : (isStories ? 480 : (isSquare ? 310 : 410));
-
-    let thumbBuffer = null;
-    if (thumbH > 0) {
-      thumbBuffer = await createRoundedImageBuffer(inputBuffer, cardW - 64, thumbH, 18);
-    }
-
-    const cardFill = colorTheme === 'light' ? 'rgba(255,255,255,0.88)' : 'rgba(11,17,32,0.82)';
-    const textCol = colorTheme === 'light' ? '#0F172A' : '#FFFFFF';
-    const subCol = colorTheme === 'light' ? '#475569' : '#94A3B8';
-    const accent = pal.accent;
-
-    const maxChars = isLandscape ? 28 : 22;
-    let fontSize = isLandscape ? 48 : (isStories ? 60 : (isSquare ? 46 : 54));
-    const lines = wrapFullText(title, maxChars);
-    if (lines.length > 4) fontSize = Math.round(fontSize * 0.84);
-    const lineH = Math.round(fontSize * 1.24);
-
-    const textStartY = thumbH > 0
-      ? marginY + 96 + thumbH + 78
-      : marginY + 165;
-
-    const textSvg = lines.map((line, i) =>
-      `<text x="${marginX + 44}" y="${textStartY + i * lineH}" font-family="'Liberation Sans', 'DejaVu Sans', Arial, sans-serif" font-weight="800" font-size="${fontSize}" fill="${textCol}" letter-spacing="-0.6">${escapeXml(line)}</text>`
-    ).join('');
-
-    const glassSvg = Buffer.from(`
-      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="glassBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${accent}" stop-opacity="0.85" />
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18" />
-          </linearGradient>
-        </defs>
-        <rect x="${marginX}" y="${marginY}" width="${cardW}" height="${cardH}" rx="28" fill="${cardFill}" stroke="url(#glassBorder)" stroke-width="2.5" />
-        <!-- Window dots + Brand -->
-        <circle cx="${marginX + 44}" cy="${marginY + 46}" r="7" fill="#ef4444" />
-        <circle cx="${marginX + 68}" cy="${marginY + 46}" r="7" fill="#f59e0b" />
-        <circle cx="${marginX + 92}" cy="${marginY + 46}" r="7" fill="#10b981" />
-        <text x="${marginX + 122}" y="${marginY + 52}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="700" font-size="18" fill="${textCol}" letter-spacing="2">${cleanBrand}</text>
-        <rect x="${marginX + cardW - 220}" y="${marginY + 28}" width="180" height="32" rx="16" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-opacity="0.5" />
-        <text x="${marginX + cardW - 130}" y="${marginY + 49}" text-anchor="middle" font-family="'Liberation Sans', Arial, sans-serif" font-weight="700" font-size="13" fill="${accent}" letter-spacing="1.2">SOCIAL360 TECH</text>
-
-        ${textSvg}
-
-        <!-- Footer no rodapé do card -->
-        <line x1="${marginX + 44}" y1="${marginY + cardH - 68}" x2="${marginX + cardW - 44}" y2="${marginY + cardH - 68}" stroke="${accent}" stroke-opacity="0.25" stroke-width="1.5" />
-        <text x="${marginX + 44}" y="${marginY + cardH - 34}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="600" font-size="18" fill="${subCol}">${cleanFooter}</text>
-      </svg>
-    `);
-
-    const layers = [{ input: glassSvg, left: 0, top: 0 }];
-    if (thumbBuffer) {
-      layers.push({ input: thumbBuffer, left: marginX + 32, top: marginY + 86 });
-    }
-
-    return sharp(blurredBg)
-      .composite(layers)
-      .png()
-      .toBuffer();
-  }
-
-  // =========================================================================
-  // 5. QUOTE / TESE DE AUTORIDADE (Aspas gigantes + gradiente editorial)
-  // =========================================================================
-  if (tpl === 'quote-authority') {
-    const bg1 = colorTheme === 'light' ? '#F7F5F0' : pal.bgPrimary;
-    const bg2 = colorTheme === 'light' ? '#E2E8F0' : pal.bgSecondary;
-    const textCol = colorTheme === 'light' ? '#0F172A' : '#FFFFFF';
-    const subCol = colorTheme === 'light' ? '#475569' : '#94A3B8';
-    const accent = pal.accent;
-
-    const subtlePhoto = await sharp(inputBuffer)
-      .resize(width, height, { fit: 'cover', position: 'center' })
-      .blur(12)
-      .modulate({ brightness: colorTheme === 'light' ? 1.1 : 0.25 })
-      .png()
-      .toBuffer();
-
-    const pad = isLandscape ? 88 : 88;
-    const maxChars = isLandscape ? 26 : (isSquare ? 22 : 20);
-    let fontSize = isLandscape ? 50 : (isStories ? 68 : (isSquare ? 54 : 60));
-    const lines = wrapFullText(title, maxChars);
-    if (lines.length > 4) fontSize = Math.round(fontSize * 0.84);
-    const lineH = Math.round(fontSize * 1.28);
-
-    const totalH = lines.length * lineH;
-    const startY = Math.round((height - totalH) / 2) + Math.round(fontSize * 0.55);
-
-    const quoteSvg = lines.map((line, i) =>
-      `<text x="${pad}" y="${startY + i * lineH}" font-family="'DejaVu Serif', Georgia, serif" font-weight="700" font-size="${fontSize}" fill="${textCol}">${escapeXml(line)}</text>`
-    ).join('');
-
-    const svg = Buffer.from(`
-      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="qGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${bg1}" stop-opacity="0.93" />
-            <stop offset="100%" stop-color="${bg2}" stop-opacity="0.91" />
-          </linearGradient>
-          <pattern id="qDots" width="36" height="36" patternUnits="userSpaceOnUse">
-            <circle cx="18" cy="18" r="1.2" fill="${accent}" fill-opacity="0.14" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#qGrad)" />
-        <rect width="100%" height="100%" fill="url(#qDots)" />
-
-        <!-- Aspas gigantes decorativas -->
-        <text x="${pad - 14}" y="${startY - Math.round(fontSize * 0.7)}" font-family="'DejaVu Serif', Georgia, serif" font-weight="900" font-size="${isLandscape ? 180 : 230}" fill="${accent}" fill-opacity="0.32">“</text>
-
-        <!-- Barra lateral vertical de autoridade -->
-        <rect x="${pad - 32}" y="${startY - fontSize}" width="6" height="${totalH + 24}" rx="3" fill="${accent}" />
-
-        ${quoteSvg}
-
-        <!-- Assinatura do autor / marca -->
-        <rect x="${pad}" y="${startY + totalH + 34}" width="68" height="4" rx="2" fill="${accent}" />
-        <text x="${pad}" y="${startY + totalH + 74}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="800" font-size="24" fill="${textCol}" letter-spacing="2">${cleanBrand}</text>
-        <text x="${pad}" y="${startY + totalH + 104}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="500" font-size="18" fill="${subCol}">${cleanHandle || cleanFooter}</text>
-      </svg>
-    `);
-
-    return sharp(subtlePhoto)
-      .composite([{ input: svg, left: 0, top: 0 }])
-      .png()
-      .toBuffer();
-  }
-
-  // =========================================================================
-  // 6. DATA / KPI DESTAQUE (Métrica gigante + barra visual + manchete)
-  // =========================================================================
-  if (tpl === 'data-kpi') {
-    const { metric, label } = extractKpiMetric(title, dataAnchor);
-    const bgCol = colorTheme === 'light' ? '#F8FAFC' : '#050B18';
-    const textCol = colorTheme === 'light' ? '#0F172A' : '#FFFFFF';
-    const subCol = colorTheme === 'light' ? '#475569' : '#94A3B8';
-    const accent = pal.accent;
-
-    const pad = isLandscape ? 60 : 72;
-    const stripH = isLandscape ? 0 : (isStories ? 440 : (isSquare ? 260 : 340));
-    let stripPhoto = null;
-    if (stripH > 0) {
-      stripPhoto = await createRoundedImageBuffer(inputBuffer, width - pad * 2, stripH, 20);
-    }
-
-    const metricFontSize = isLandscape ? 128 : (isStories ? 168 : 148);
-    const metricY = isStories ? 320 : (isLandscape ? 230 : 250);
-    const maxChars = isLandscape ? 28 : 22;
-    let headSize = isLandscape ? 42 : (isStories ? 56 : (isSquare ? 44 : 50));
-    const lines = wrapFullText(title, maxChars);
-    if (lines.length > 4) headSize = Math.round(headSize * 0.85);
-    const lineH = Math.round(headSize * 1.24);
-    const headY = metricY + 95;
-
-    const headSvg = lines.map((line, i) =>
-      `<text x="${pad}" y="${headY + i * lineH}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="800" font-size="${headSize}" fill="${textCol}" letter-spacing="-0.6">${escapeXml(line)}</text>`
-    ).join('');
-
-    const svg = Buffer.from(`
-      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-        <rect width="100%" height="100%" fill="${bgCol}" />
-        <!-- Grid de dados sutil -->
-        <defs>
-          <pattern id="kpiGrid" width="48" height="48" patternUnits="userSpaceOnUse">
-            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="${accent}" stroke-opacity="0.08" stroke-width="1" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#kpiGrid)" />
-
-        <!-- Cabeçalho -->
-        <text x="${pad}" y="${isStories ? 110 : 66}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="800" font-size="20" fill="${textCol}" letter-spacing="2.5">${cleanBrand}</text>
-        <rect x="${width - pad - 220}" y="${(isStories ? 110 : 66) - 24}" width="220" height="34" rx="17" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-width="1.5" />
-        <text x="${width - pad - 110}" y="${(isStories ? 110 : 66) - 2}" text-anchor="middle" font-family="'Liberation Sans', Arial, sans-serif" font-weight="700" font-size="13" fill="${accent}" letter-spacing="1.5">${escapeXml(label)}</text>
-
-        <!-- KPI Gigante -->
-        <text x="${pad}" y="${metricY}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="900" font-size="${metricFontSize}" fill="${accent}" letter-spacing="-4">${escapeXml(metric)}</text>
-
-        <!-- Barra de progresso / gráfico minimalista -->
-        <rect x="${pad}" y="${metricY + 26}" width="${width - pad * 2}" height="10" rx="5" fill="${accent}" fill-opacity="0.18" />
-        <rect x="${pad}" y="${metricY + 26}" width="${Math.round((width - pad * 2) * 0.72)}" height="10" rx="5" fill="${accent}" />
-
-        ${headSvg}
-
-        <!-- Rodapé -->
-        <text x="${pad}" y="${height - (isStories ? 70 : 40)}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="600" font-size="18" fill="${subCol}">${cleanFooter}</text>
-      </svg>
-    `);
-
-    const layers = [];
-    if (stripPhoto) {
-      const stripTop = height - (isStories ? 120 : 84) - stripH;
-      layers.push({ input: stripPhoto, left: pad, top: stripTop });
-    }
-
-    return sharp(svg)
-      .composite(layers)
-      .png()
-      .toBuffer();
-  }
-
-  // =========================================================================
-  // 7. CAPA DE REVISTA (MAGAZINE COVER)
-  // =========================================================================
-  if (tpl === 'magazine-cover') {
-    const accent = colorTheme === 'vibrant' ? '#E11D48' : pal.accent;
+  if (tpl === 'news-alert') {
+    const pillColor = colorTheme === 'brand' ? pal.newsRed : (colorTheme === 'vibrant' ? '#F43F5E' : pal.accent);
     const basePhoto = await sharp(inputBuffer)
       .resize(width, height, { fit: 'cover', position: 'center' })
       .png()
       .toBuffer();
 
-    const pad = isLandscape ? 54 : 64;
-    const mastheadSize = isLandscape ? 64 : (isStories ? 94 : 84);
-    const mastheadY = isStories ? 170 : 112;
-    const maxChars = isLandscape ? 26 : 18;
-    let headSize = isLandscape ? 48 : (isStories ? 68 : (isSquare ? 52 : 62));
+    const padX = isLandscape ? 64 : 68;
+    const rightX = width - padX;
+    const maxChars = isLandscape ? 28 : (isSquare ? 24 : 23);
+    let fontSize = isLandscape ? 46 : (isStories ? 62 : (isSquare ? 50 : 54));
     const lines = wrapFullText(title, maxChars);
-    if (lines.length > 4) headSize = Math.round(headSize * 0.84);
-    const lineH = Math.round(headSize * 1.18);
+    if (lines.length > 5) fontSize = Math.round(fontSize * 0.84);
+    const lineH = Math.round(fontSize * 1.24);
 
-    const footerY = height - (isStories ? 80 : 46);
-    const textBottomY = footerY - 68;
-    const startY = textBottomY - (lines.length - 1) * lineH;
+    // Pílula de categoria (tenta extrair primeiro termo antes de ':' ou usa categoryLabel)
+    let pillText = cleanCategory;
+    const colonMatch = (title || '').match(/^([^:—]{3,20}):/);
+    if (colonMatch) {
+      pillText = escapeXml(colonMatch[1].trim().toUpperCase());
+    }
+    const pillW = Math.min(340, Math.max(150, pillText.length * 14 + 44));
+    const bottomY = height - (isStories ? 140 : 66);
+    const startY = bottomY - (lines.length - 1) * lineH;
+    const pillY = startY - fontSize - 46;
 
-    const headSvg = lines.map((line, i) =>
-      `<text x="${pad}" y="${startY + i * lineH}" font-family="'DejaVu Serif', Georgia, serif" font-weight="700" font-size="${headSize}" fill="#FFFFFF">${escapeXml(line)}</text>`
-    ).join('');
+    const linesSvg = lines.map((line, i) => {
+      const y = startY + i * lineH;
+      // Ritmo jornalístico: alterna Regular (400) e ExtraBold (800) nas linhas de impacto
+      const isBold = (i === lines.length - 1) || (lines.length >= 4 && i === 2) || (lines.length === 3 && i === 1);
+      const weight = isBold ? '800' : '400';
+      const fillOpacity = isBold ? '1' : '0.93';
+      return `<text x="${rightX}" y="${y}" text-anchor="end" font-family="${FONT_SANS}" font-weight="${weight}" font-size="${fontSize}" fill="#FFFFFF" fill-opacity="${fillOpacity}" filter="url(#newsShadow)">${escapeXml(line)}</text>`;
+    }).join('');
 
-    const yearStr = new Date().getFullYear();
-
-    const overlaySvg = Buffer.from(`
+    const svg = Buffer.from(`
       <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="magTop" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#050811" stop-opacity="0.88" />
-            <stop offset="100%" stop-color="#050811" stop-opacity="0" />
+          <linearGradient id="newsGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#000000" stop-opacity="0.22" />
+            <stop offset="38%" stop-color="#000000" stop-opacity="0.06" />
+            <stop offset="68%" stop-color="#05070c" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#05070c" stop-opacity="0.95" />
           </linearGradient>
-          <linearGradient id="magBot" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#050811" stop-opacity="0" />
-            <stop offset="45%" stop-color="#050811" stop-opacity="0.72" />
-            <stop offset="100%" stop-color="#050811" stop-opacity="0.96" />
-          </linearGradient>
+          <filter id="newsShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#000000" flood-opacity="0.65" />
+          </filter>
         </defs>
-        <!-- Scrims superior e inferior -->
-        <rect x="0" y="0" width="${width}" height="${Math.round(height * 0.28)}" fill="url(#magTop)" />
-        <rect x="0" y="${Math.round(height * 0.42)}" width="${width}" height="${Math.round(height * 0.58)}" fill="url(#magBot)" />
+        <rect width="100%" height="100%" fill="url(#newsGrad)" />
 
-        <!-- Borda fina de capa de revista -->
-        <rect x="20" y="20" width="${width - 40}" height="${height - 40}" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" />
+        <!-- Selo discreto da marca no canto superior esquerdo -->
+        <circle cx="${padX + 26}" cy="${isStories ? 120 : 66}" r="26" fill="#FFFFFF" fill-opacity="0.92" />
+        <text x="${padX + 26}" y="${(isStories ? 120 : 66) + 7}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="900" font-size="18" fill="#0F172A">${escapeXml((brandName || 'S').slice(0, 2).toUpperCase())}</text>
+        <text x="${padX + 64}" y="${(isStories ? 120 : 66) + 6}" font-family="${FONT_SANS}" font-weight="700" font-size="16" fill="#FFFFFF" fill-opacity="0.9" letter-spacing="1.5" filter="url(#newsShadow)">${cleanBrand}</text>
 
-        <!-- Masthead Gigante -->
-        <text x="${width / 2}" y="${mastheadY}" text-anchor="middle" font-family="'DejaVu Serif', Georgia, serif" font-weight="900" font-size="${mastheadSize}" fill="#FFFFFF" letter-spacing="8">${cleanBrand}</text>
-        <line x1="${pad}" y1="${mastheadY + 22}" x2="${width - pad}" y2="${mastheadY + 22}" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.5" />
-        <text x="${pad}" y="${mastheadY + 46}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="700" font-size="15" fill="#E2E8F0" letter-spacing="2">EDIÇÃO ESPECIAL • ${yearStr}</text>
-        <text x="${width - pad}" y="${mastheadY + 46}" text-anchor="end" font-family="'Liberation Sans', Arial, sans-serif" font-weight="700" font-size="15" fill="${accent}" letter-spacing="2">${cleanCategory}</text>
+        <!-- Pílula de destaque alinhada à direita -->
+        <rect x="${rightX - pillW}" y="${pillY}" width="${pillW}" height="38" rx="19" fill="${pillColor}" />
+        <text x="${rightX - pillW / 2}" y="${pillY + 25}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="800" font-size="17" fill="#FFFFFF" letter-spacing="2">${pillText}</text>
 
-        <!-- Selo de destaque acima da manchete -->
-        <rect x="${pad}" y="${startY - headSize - 34}" width="180" height="32" rx="4" fill="${accent}" />
-        <text x="${pad + 90}" y="${startY - headSize - 13}" text-anchor="middle" font-family="'Liberation Sans', Arial, sans-serif" font-weight="800" font-size="14" fill="#FFFFFF" letter-spacing="2">DESTAQUE</text>
-
-        ${headSvg}
-
-        <!-- Rodapé -->
-        <line x1="${pad}" y1="${footerY - 26}" x2="${width - pad}" y2="${footerY - 26}" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1" />
-        <text x="${pad}" y="${footerY}" font-family="'Liberation Sans', Arial, sans-serif" font-weight="600" font-size="18" fill="#CBD5E1">${cleanFooter}</text>
+        <!-- Manchete à direita com contraste de pesos -->
+        ${linesSvg}
       </svg>
     `);
 
-    return sharp(basePhoto)
-      .composite([{ input: overlaySvg, left: 0, top: 0 }])
-      .png()
-      .toBuffer();
+    return sharp(basePhoto).composite([{ input: svg, left: 0, top: 0 }]).png().toBuffer();
   }
 
   // =========================================================================
-  // 8. EDITORIAL DARK (Padrão clássico refinado — foto cheia + degradê + dual font)
+  // 3. EDITORIAL LUXO / CAMPANHA (Ref 2: rebecavnutri "Comece 2027 cuidando de você")
+  // Playfair Display gigante centralizada + palavra/número em dourado champanhe +
+  // linha guia fina em L conectando bloco lateral ao @handle na base
   // =========================================================================
-  return null; // Sinaliza ao imageProcessor para usar o compositor clássico editorial-dark
+  if (tpl === 'luxury-serif') {
+    const goldColor = colorTheme === 'vibrant' ? '#FDE047' : '#F3E29B';
+    const basePhoto = await sharp(inputBuffer)
+      .resize(width, height, { fit: 'cover', position: 'center' })
+      .modulate({ brightness: 0.72, saturation: 0.85 })
+      .png()
+      .toBuffer();
+
+    const maxChars = isLandscape ? 24 : (isSquare ? 18 : 17);
+    let fontSize = isLandscape ? 76 : (isStories ? 104 : (isSquare ? 88 : 96));
+    const lines = wrapFullText(title, maxChars).slice(0, 4);
+    if (lines.length >= 3) fontSize = Math.round(fontSize * 0.82);
+    const lineH = Math.round(fontSize * 1.02);
+
+    const heroTopY = isLandscape ? 190 : (isStories ? 420 : (isSquare ? 260 : 320));
+
+    // Renderiza cada linha com destaque dourado na palavra-chave da 1ª linha
+    const heroSvg = lines.map((line, idx) => {
+      const y = heroTopY + idx * lineH;
+      if (idx === 0) {
+        const { before, highlight, after } = pickHighlightWord(line);
+        return `
+          <text x="${width / 2}" y="${y}" text-anchor="middle" font-family="${FONT_SERIF}" font-weight="400" font-size="${fontSize}" fill="#FFFFFF" letter-spacing="-2.5" filter="url(#luxShadow)">
+            ${before ? `<tspan fill="#FFFFFF">${escapeXml(before)} </tspan>` : ''}<tspan fill="${goldColor}" font-style="italic">${escapeXml(highlight)}</tspan>${after ? `<tspan fill="#FFFFFF"> ${escapeXml(after)}</tspan>` : ''}
+          </text>
+        `;
+      }
+      return `<text x="${width / 2}" y="${y}" text-anchor="middle" font-family="${FONT_SERIF}" font-weight="400" font-size="${fontSize}" fill="#FFFFFF" letter-spacing="-2.5" filter="url(#luxShadow)">${escapeXml(line)}</text>`;
+    }).join('');
+
+    const padX = isLandscape ? 76 : 86;
+    const subSnippet = (dataAnchor || description || 'CONTEÚDO EXCLUSIVO PARA TRANSFORMAR RESULTADOS').trim().slice(0, 66).toUpperCase();
+    const subLines = wrapFullText(subSnippet, 22).slice(0, 3);
+    const detailY = heroTopY + lines.length * lineH + (isLandscape ? 42 : 74);
+    const footerY = height - (isStories ? 120 : 64);
+
+    const leftDetailSvg = subLines.map((l, i) =>
+      `<text x="${padX}" y="${detailY + i * 28}" font-family="${FONT_SANS}" font-weight="${i === 0 ? '800' : '400'}" font-size="18" fill="#FFFFFF" letter-spacing="1.2">${escapeXml(l)}</text>`
+    ).join('');
+
+    const guideStartY = detailY + subLines.length * 28 + 20;
+    const guideEndY = footerY - 56;
+
+    const svg = Buffer.from(`
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="luxVeil" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1c1814" stop-opacity="0.48" />
+            <stop offset="45%" stop-color="#1c1814" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#120f0c" stop-opacity="0.72" />
+          </linearGradient>
+          <filter id="luxShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#000000" flood-opacity="0.45" />
+          </filter>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#luxVeil)" />
+
+        <!-- Cabeçalho fino centralizado -->
+        <text x="${width / 2}" y="${isStories ? 220 : (isLandscape ? 72 : 112)}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="600" font-size="17" fill="#FFFFFF" fill-opacity="0.9" letter-spacing="3.5">${cleanBrand}  |  ${cleanCategory}</text>
+
+        <!-- Manchete Playfair Gigante com destaque champanhe -->
+        ${heroSvg}
+
+        <!-- Bloco lateral esquerdo + linha guia minimalista em L -->
+        ${!isLandscape ? `
+          ${leftDetailSvg}
+          ${guideEndY > guideStartY + 40 ? `
+            <path d="M ${padX + 60} ${guideStartY} L ${padX + 60} ${guideEndY} L ${width / 2 + 110} ${guideEndY}" fill="none" stroke="${goldColor}" stroke-opacity="0.55" stroke-width="1.5" />
+          ` : ''}
+          <text x="${width - padX}" y="${guideEndY - 36}" text-anchor="end" font-family="${FONT_SANS}" font-weight="700" font-size="17" fill="#FFFFFF" letter-spacing="1.5">EDIÇÃO ESPECIAL</text>
+          <rect x="${width - padX - 150}" y="${guideEndY - 22}" width="150" height="28" rx="4" fill="${goldColor}" fill-opacity="0.28" />
+          <text x="${width - padX - 75}" y="${guideEndY - 3}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="700" font-size="15" fill="${goldColor}" letter-spacing="1.5">${cleanBrand.slice(0, 14)}</text>
+        ` : ''}
+
+        <!-- Assinatura centralizada na base -->
+        <text x="${width / 2}" y="${footerY - 10}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="700" font-size="20" fill="#FFFFFF">${cleanHandle}</text>
+        <text x="${width / 2}" y="${footerY + 18}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="400" font-size="16" fill="#E2E8F0" fill-opacity="0.85">${escapeXml(brandName || '')}</text>
+      </svg>
+    `);
+
+    return sharp(basePhoto).composite([{ input: svg, left: 0, top: 0 }]).png().toBuffer();
+  }
+
+  // =========================================================================
+  // 4. GANCHO VIRAL / HERO CENTER (Ref 3: rebecavnutri "SEU INTESTINO ESTÁ pedindo socorro?")
+  // Pirâmide centralizada: kicker Light+Bold caixa alta + hero gigante minúsculo
+  // Montserrat Black bem apertado + subtítulo clean + @handle na base
+  // =========================================================================
+  if (tpl === 'viral-hook') {
+    const basePhoto = await sharp(inputBuffer)
+      .resize(width, height, { fit: 'cover', position: 'center' })
+      .modulate({ brightness: 0.72 })
+      .png()
+      .toBuffer();
+
+    const parts = splitTitleIntoThree(title, description);
+    const kickerPick = pickHighlightWord(parts.top.toUpperCase());
+    const heroLines = wrapFullText(parts.hero.toLowerCase(), isLandscape ? 16 : 11).slice(0, 3);
+    const subLines = wrapFullText((parts.bottom || 'SINAIS QUE VOCÊ NÃO DEVE IGNORAR').toUpperCase(), isLandscape ? 42 : 34).slice(0, 2);
+
+    let heroSize = isLandscape ? 88 : (isStories ? 128 : (isSquare ? 104 : 114));
+    if (heroLines.length >= 3) heroSize = Math.round(heroSize * 0.8);
+    const heroLineH = Math.round(heroSize * 0.94);
+
+    const centerY = Math.round(height * 0.50);
+    const heroBlockH = heroLines.length * heroLineH;
+    const heroStartY = centerY - Math.round(heroBlockH / 2) + Math.round(heroSize * 0.75);
+    const kickerY = heroStartY - heroSize - 16;
+    const subStartY = heroStartY + (heroLines.length - 1) * heroLineH + (isLandscape ? 46 : 58);
+
+    const heroSvg = heroLines.map((line, i) =>
+      `<text x="${width / 2}" y="${heroStartY + i * heroLineH}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="900" font-size="${heroSize}" fill="#FFFFFF" letter-spacing="-3.5" filter="url(#viralShadow)">${escapeXml(line)}</text>`
+    ).join('');
+
+    const subSvg = subLines.map((line, i) =>
+      `<text x="${width / 2}" y="${subStartY + i * 32}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="400" font-size="${isLandscape ? 21 : 24}" fill="#FFFFFF" fill-opacity="0.92" letter-spacing="1.6" filter="url(#viralShadow)">${escapeXml(line)}</text>`
+    ).join('');
+
+    const padX = isLandscape ? 60 : 72;
+    const topY = isStories ? 140 : 74;
+    const footerY = height - (isStories ? 120 : 62);
+
+    const svg = Buffer.from(`
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="viralVignette" cx="50%" cy="50%" r="70%">
+            <stop offset="0%" stop-color="#050811" stop-opacity="0.52" />
+            <stop offset="100%" stop-color="#050811" stop-opacity="0.78" />
+          </radialGradient>
+          <filter id="viralShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="6" stdDeviation="14" flood-color="#000000" flood-opacity="0.65" />
+          </filter>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#viralVignette)" />
+
+        <!-- Micro-labels superiores esquerda/direita -->
+        <text x="${padX}" y="${topY}" font-family="${FONT_SANS}" font-weight="400" font-size="18" fill="#FFFFFF" fill-opacity="0.88">${escapeXml(brandName || '')}</text>
+        <text x="${width - padX}" y="${topY}" text-anchor="end" font-family="${FONT_SANS}" font-weight="400" font-size="18" fill="#FFFFFF" fill-opacity="0.88">${cleanCategory}</text>
+
+        <!-- Kicker Light + Bold -->
+        <text x="${width / 2}" y="${kickerY}" text-anchor="middle" font-family="${FONT_SANS}" font-size="${isLandscape ? 30 : 36}" fill="#FFFFFF" letter-spacing="1.5" filter="url(#viralShadow)">
+          ${kickerPick.before ? `<tspan font-weight="300">${escapeXml(kickerPick.before)} </tspan>` : ''}<tspan font-weight="800">${escapeXml(kickerPick.highlight)}</tspan>${kickerPick.after ? `<tspan font-weight="300"> ${escapeXml(kickerPick.after)}</tspan>` : ''}
+        </text>
+
+        <!-- Hero Gigante Lowercase Black -->
+        ${heroSvg}
+
+        <!-- Subtítulo Clean -->
+        ${subSvg}
+
+        <!-- Assinatura central na base -->
+        <text x="${width / 2}" y="${footerY - 6}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="700" font-size="20" fill="#FFFFFF">${cleanHandle}</text>
+        <text x="${width / 2}" y="${footerY + 20}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="400" font-size="16" fill="#CBD5E1">${escapeXml(brandName || '')}</text>
+      </svg>
+    `);
+
+    return sharp(basePhoto).composite([{ input: svg, left: 0, top: 0 }]).png().toBuffer();
+  }
+
+  // =========================================================================
+  // 5. MOLDURA GLASS / EDITORIAL (Ref 4: rebecavnutri "VOCÊ FOI AO MERCADO COM SUA NUTRI")
+  // Moldura retangular fina translúcida sobre a foto + Playfair Bold CAIXA ALTA +
+  // subtítulo sans limpo + CTA "ARRASTA PARA O LADO ›" abaixo
+  // =========================================================================
+  if (tpl === 'glass-frame') {
+    const basePhoto = await sharp(inputBuffer)
+      .resize(width, height, { fit: 'cover', position: 'center' })
+      .modulate({ brightness: 0.78 })
+      .png()
+      .toBuffer();
+
+    const frameW = isLandscape ? Math.round(width * 0.74) : Math.round(width * 0.76);
+    const frameX = Math.round((width - frameW) / 2);
+
+    const maxCharsHead = isLandscape ? 24 : 18;
+    let headSize = isLandscape ? 48 : (isStories ? 62 : 56);
+    const headLines = wrapFullText((title || '').toUpperCase(), maxCharsHead).slice(0, 4);
+    if (headLines.length >= 4) headSize = Math.round(headSize * 0.85);
+    const headLineH = Math.round(headSize * 1.12);
+
+    const subText = (description || 'Veja os pontos essenciais que não podem faltar na sua estratégia.').split(/[.!?]/)[0].trim();
+    const subLines = wrapFullText(subText, isLandscape ? 42 : 30).slice(0, 2);
+    const subSize = isLandscape ? 22 : 27;
+    const subLineH = Math.round(subSize * 1.32);
+
+    const contentH = headLines.length * headLineH + 26 + subLines.length * subLineH;
+    const frameH = contentH + (isLandscape ? 78 : 96);
+    const frameY = isLandscape
+      ? Math.round((height - frameH) / 2) - 10
+      : Math.round(height * 0.56 - frameH / 2);
+
+    const headStartY = frameY + (isLandscape ? 66 : 78);
+    const headSvg = headLines.map((line, i) =>
+      `<text x="${width / 2}" y="${headStartY + i * headLineH}" text-anchor="middle" font-family="${FONT_SERIF}" font-weight="700" font-size="${headSize}" fill="#FFFFFF" letter-spacing="-0.8" filter="url(#frameShadow)">${escapeXml(line)}</text>`
+    ).join('');
+
+    const subStartY = headStartY + (headLines.length - 1) * headLineH + 46;
+    const subSvg = subLines.map((line, i) =>
+      `<text x="${width / 2}" y="${subStartY + i * subLineH}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="400" font-size="${subSize}" fill="#F8FAFC" fill-opacity="0.95" filter="url(#frameShadow)">${escapeXml(line)}</text>`
+    ).join('');
+
+    const ctaY = frameY + frameH + (isLandscape ? 46 : 68);
+    const footerY = height - (isStories ? 110 : 54);
+
+    const svg = Buffer.from(`
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="frameScrim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#05070c" stop-opacity="0.18" />
+            <stop offset="50%" stop-color="#05070c" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#05070c" stop-opacity="0.82" />
+          </linearGradient>
+          <filter id="frameShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#000000" flood-opacity="0.65" />
+          </filter>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#frameScrim)" />
+
+        <!-- Moldura fina arredondada semi-transparente -->
+        <rect x="${frameX}" y="${frameY}" width="${frameW}" height="${frameH}" rx="28" fill="#070b14" fill-opacity="0.36" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2" />
+
+        ${headSvg}
+        ${subSvg}
+
+        <!-- CTA limpo abaixo da moldura -->
+        <text x="${width / 2}" y="${Math.min(ctaY, footerY - 54)}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="600" font-size="18" fill="#FFFFFF" fill-opacity="0.92" letter-spacing="3.5">ARRASTA PARA O LADO ›</text>
+
+        <!-- Assinatura central na base -->
+        <text x="${width / 2}" y="${footerY - 6}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="700" font-size="20" fill="#FFFFFF">${cleanHandle}</text>
+        <text x="${width / 2}" y="${footerY + 18}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="400" font-size="15" fill="#CBD5E1">${escapeXml(brandName || '')}</text>
+      </svg>
+    `);
+
+    return sharp(basePhoto).composite([{ input: svg, left: 0, top: 0 }]).png().toBuffer();
+  }
+
+  // =========================================================================
+  // 6. EDITORIAL SCRIPT / ASSIMÉTRICO (Ref 5: rebecavnutri "Posso pesar o clima? / Não parece, mas engorda.")
+  // Esquerda superior: Montserrat Light + Bold | Direita inferior: Manuscrito Caveat inclinado
+  // =========================================================================
+  if (tpl === 'dual-side') {
+    const basePhoto = await sharp(inputBuffer)
+      .resize(width, height, { fit: 'cover', position: 'center' })
+      .modulate({ brightness: 0.78 })
+      .png()
+      .toBuffer();
+
+    const sep = (title || '').match(/^([^:—?]+?[?]?)(?:\s*:\s*|\s+[—\-]\s+|\?\s+)(.+)$/);
+    let leftText = title || 'Posso falar a verdade?';
+    let rightText = (description || 'Nem sempre o que trava resultados é óbvio.').split(/[.!?]/)[0].trim();
+
+    if (sep) {
+      leftText = sep[1].trim();
+      rightText = sep[2].trim();
+    } else {
+      const words = leftText.split(/\s+/);
+      if (words.length >= 6) {
+        const mid = Math.ceil(words.length * 0.55);
+        leftText = words.slice(0, mid).join(' ');
+        rightText = words.slice(mid).join(' ');
+      }
+    }
+
+    const padX = isLandscape ? 64 : 68;
+    const leftLines = wrapFullText(leftText, isLandscape ? 16 : 12).slice(0, 4);
+    const rightLines = wrapFullText(rightText, isLandscape ? 18 : 13).slice(0, 4);
+
+    let leftSize = isLandscape ? 52 : (isStories ? 68 : 60);
+    if (leftLines.length >= 4) leftSize = Math.round(leftSize * 0.84);
+    const leftLineH = Math.round(leftSize * 1.06);
+    const leftStartY = isLandscape ? Math.round(height * 0.34) : Math.round(height * 0.33);
+
+    const leftSvg = leftLines.map((line, i) =>
+      `<text x="${padX}" y="${leftStartY + i * leftLineH}" font-family="${FONT_SANS}" font-weight="${i === 0 ? '300' : '800'}" font-size="${leftSize}" fill="#FFFFFF" letter-spacing="-1.2" filter="url(#dualShadow)">${escapeXml(line)}</text>`
+    ).join('');
+
+    let rightSize = isLandscape ? 54 : (isStories ? 74 : 66);
+    if (rightLines.length >= 4) rightSize = Math.round(rightSize * 0.85);
+    const rightLineH = Math.round(rightSize * 1.05);
+    const rightStartY = isLandscape ? Math.round(height * 0.54) : Math.round(height * 0.62);
+
+    const rightSvg = rightLines.map((line, i) =>
+      `<text x="${width - padX}" y="${rightStartY + i * rightLineH}" text-anchor="end" font-family="${FONT_HAND}" font-weight="700" font-style="italic" font-size="${rightSize}" fill="#FFFFFF" filter="url(#dualShadow)">${escapeXml(line)}</text>`
+    ).join('');
+
+    const topY = isStories ? 140 : 72;
+
+    const svg = Buffer.from(`
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sideVignette" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0a0a0c" stop-opacity="0.68" />
+            <stop offset="42%" stop-color="#0a0a0c" stop-opacity="0.16" />
+            <stop offset="58%" stop-color="#0a0a0c" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#0a0a0c" stop-opacity="0.72" />
+          </linearGradient>
+          <filter id="dualShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#000000" flood-opacity="0.6" />
+          </filter>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#sideVignette)" />
+
+        <!-- Cabeçalho minimalista nos dois cantos -->
+        <text x="${padX}" y="${topY}" font-family="${FONT_SANS}" font-weight="700" font-size="18" fill="#FFFFFF" fill-opacity="0.9">${cleanHandle}</text>
+        <text x="${width - padX}" y="${topY}" text-anchor="end" font-family="${FONT_SANS}" font-weight="600" font-size="18" fill="#FFFFFF" fill-opacity="0.9">${cleanCategory}</text>
+
+        <!-- Lado esquerdo: Sans Light + Bold -->
+        ${leftSvg}
+
+        <!-- Lado direito: Manuscrito Expressivo -->
+        ${rightSvg}
+      </svg>
+    `);
+
+    return sharp(basePhoto).composite([{ input: svg, left: 0, top: 0 }]).png().toBuffer();
+  }
+
+  // =========================================================================
+  // 7. SCRIPT PESSOAL / ELEGANTE (Ref 6: dralarissaalmeidarc "Vem aí uma nova fase aqui nesse perfil / Acompanhe")
+  // Sanduíche centralizado: Sans + Dancing Script Bold central + Sans + Great Vibes assinatura
+  // =========================================================================
+  if (tpl === 'script-mix') {
+    const basePhoto = await sharp(inputBuffer)
+      .resize(width, height, { fit: 'cover', position: 'center' })
+      .modulate({ brightness: 0.80 })
+      .png()
+      .toBuffer();
+
+    const parts = splitTitleIntoThree(title, description);
+    const topLine = wrapFullText(parts.top, isLandscape ? 32 : 24)[0] || parts.top;
+    const heroScript = wrapFullText(parts.hero.toLowerCase(), isLandscape ? 22 : 16).slice(0, 2);
+    const botLine = wrapFullText(parts.bottom || 'aqui nesse perfil', isLandscape ? 34 : 26)[0] || 'aqui nesse perfil';
+    const sigWord = 'Acompanhe';
+
+    const sansSize = isLandscape ? 36 : (isStories ? 50 : 44);
+    const scriptSize = isLandscape ? 82 : (isStories ? 114 : 98);
+    const sigSize = isLandscape ? 88 : (isStories ? 124 : 108);
+
+    const anchorBottom = height - (isStories ? 180 : (isLandscape ? 58 : 88));
+    const sigY = anchorBottom;
+    const botY = sigY - (isLandscape ? 82 : 108);
+    const scriptLineH = Math.round(scriptSize * 0.94);
+    const scriptLastY = botY - (isLandscape ? 48 : 60);
+    const scriptFirstY = scriptLastY - (heroScript.length - 1) * scriptLineH;
+    const topY = scriptFirstY - (isLandscape ? 66 : 82);
+
+    const scriptSvg = heroScript.map((l, i) =>
+      `<text x="${width / 2}" y="${scriptFirstY + i * scriptLineH}" text-anchor="middle" font-family="${FONT_SCRIPT_BOLD}" font-weight="700" font-size="${scriptSize}" fill="#FFFFFF" filter="url(#scriptShadow)">${escapeXml(l)}</text>`
+    ).join('');
+
+    const svg = Buffer.from(`
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="scriptGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#14100d" stop-opacity="0.12" />
+            <stop offset="45%" stop-color="#14100d" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#0d0a08" stop-opacity="0.82" />
+          </linearGradient>
+          <filter id="scriptShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#000000" flood-opacity="0.65" />
+          </filter>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#scriptGrad)" />
+
+        <!-- Linha superior Sans -->
+        <text x="${width / 2}" y="${topY}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="400" font-size="${sansSize}" fill="#FFFFFF" filter="url(#scriptShadow)">${escapeXml(topLine)}</text>
+
+        <!-- Destaque central em Brush Script Bold -->
+        ${scriptSvg}
+
+        <!-- Linha complementar Sans -->
+        <text x="${width / 2}" y="${botY}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="400" font-size="${sansSize}" fill="#FFFFFF" filter="url(#scriptShadow)">${escapeXml(botLine)}</text>
+
+        <!-- Assinatura caligráfica aérea na base -->
+        <text x="${width / 2}" y="${sigY}" text-anchor="middle" font-family="${FONT_SIGNATURE}" font-weight="400" font-size="${sigSize}" fill="#FFFFFF" fill-opacity="0.96" filter="url(#scriptShadow)">${escapeXml(sigWord)}</text>
+      </svg>
+    `);
+
+    return sharp(basePhoto).composite([{ input: svg, left: 0, top: 0 }]).png().toBuffer();
+  }
+
+  // =========================================================================
+  // 8. CLÁSSICO DOURADO / POÉTICO (Ref 7: arautosdoevangelho)
+  // Vinheta azul-noite profunda + Playfair Display em gradiente metálico dourado
+  // alternando Itálico, Regular, Negrito e CAIXA ALTA
+  // =========================================================================
+  if (tpl === 'golden-serif') {
+    const basePhoto = await sharp(inputBuffer)
+      .resize(width, height, { fit: 'cover', position: 'center' })
+      .modulate({ brightness: 0.65, saturation: 0.85 })
+      .png()
+      .toBuffer();
+
+    const maxChars = isLandscape ? 26 : (isSquare ? 20 : 19);
+    let fontSize = isLandscape ? 58 : (isStories ? 82 : (isSquare ? 68 : 74));
+    const lines = wrapFullText(title, maxChars).slice(0, 6);
+    if (lines.length >= 5) fontSize = Math.round(fontSize * 0.84);
+    const lineH = Math.round(fontSize * 1.12);
+
+    const footerY = height - (isStories ? 120 : 54);
+    const bottomY = isLandscape
+      ? Math.round(height * 0.56 + (lines.length * lineH) / 2)
+      : footerY - 64;
+    const startY = bottomY - (lines.length - 1) * lineH;
+
+    const goldLinesSvg = lines.map((line, idx) => {
+      const y = startY + idx * lineH;
+      // Primeira e última linha em Itálico elegante
+      if (idx === 0 || idx === lines.length - 1) {
+        return `<text x="${width / 2}" y="${y}" text-anchor="middle" font-family="${FONT_SERIF}" font-style="italic" font-weight="${idx === 0 ? '400' : '700'}" font-size="${Math.round(fontSize * 1.06)}" fill="url(#goldMetal)" filter="url(#goldShadow)">${escapeXml(line)}</text>`;
+      }
+      // Penúltima linha com palavra-chave em CAIXA ALTA Bold
+      if (idx === lines.length - 2 && lines.length >= 4) {
+        const { before, highlight, after } = pickHighlightWord(line);
+        return `
+          <text x="${width / 2}" y="${y}" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fontSize}" fill="url(#goldMetal)" filter="url(#goldShadow)">
+            ${before ? `<tspan font-weight="400">${escapeXml(before)} </tspan>` : ''}<tspan font-weight="900" letter-spacing="1.5">${escapeXml(highlight.toUpperCase())}</tspan>${after ? `<tspan font-weight="400"> ${escapeXml(after)}</tspan>` : ''}
+          </text>
+        `;
+      }
+      // Linhas intermediárias alternando Regular + Bold
+      const { before, highlight, after } = pickHighlightWord(line);
+      return `
+        <text x="${width / 2}" y="${y}" text-anchor="middle" font-family="${FONT_SERIF}" font-size="${fontSize}" fill="url(#goldMetal)" filter="url(#goldShadow)">
+          ${before ? `<tspan font-weight="400">${escapeXml(before)} </tspan>` : ''}<tspan font-weight="700">${escapeXml(highlight)}</tspan>${after ? `<tspan font-weight="400"> ${escapeXml(after)}</tspan>` : ''}
+        </text>
+      `;
+    }).join('');
+
+    const svg = Buffer.from(`
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="goldMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FFF2BD" />
+            <stop offset="48%" stop-color="#E4B858" />
+            <stop offset="100%" stop-color="#B9872B" />
+          </linearGradient>
+          <linearGradient id="midnightScrim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#030816" stop-opacity="0.32" />
+            <stop offset="42%" stop-color="#030816" stop-opacity="0.28" />
+            <stop offset="75%" stop-color="#030816" stop-opacity="0.78" />
+            <stop offset="100%" stop-color="#020612" stop-opacity="0.96" />
+          </linearGradient>
+          <filter id="goldShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#000000" flood-opacity="0.82" />
+          </filter>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#midnightScrim)" />
+
+        ${goldLinesSvg}
+
+        <!-- Marca discreta dourada na base -->
+        <text x="${width / 2}" y="${footerY}" text-anchor="middle" font-family="${FONT_SANS}" font-weight="600" font-size="16" fill="#E4B858" fill-opacity="0.72" letter-spacing="3">${cleanBrand}</text>
+      </svg>
+    `);
+
+    return sharp(basePhoto).composite([{ input: svg, left: 0, top: 0 }]).png().toBuffer();
+  }
+
+  // =========================================================================
+  // 9. EDITORIAL DARK (MANTIDO — compositor clássico em imageProcessor.js)
+  // =========================================================================
+  return null;
 }
 
 /**
- * Retorna a paleta/configuração visual de Carrossel correspondente ao template escolhido.
+ * Retorna a paleta/configuração visual de Carrossel correspondente a cada um dos 9 templates.
  */
 function getCarouselThemeConfig(templateId = 'editorial-dark', colorTheme = 'brand', clientColors = []) {
   const tpl = resolveDesignTemplateId(templateId);
   const pal = resolvePalette(clientColors, colorTheme);
-  const isLight = tpl === 'editorial-light' || colorTheme === 'light';
+  const isLight = colorTheme === 'light';
 
   if (isLight) {
     return {
@@ -818,11 +914,68 @@ function getCarouselThemeConfig(templateId = 'editorial-dark', colorTheme = 'bra
       cardBorder: 'rgba(15, 23, 42, 0.14)',
       textPrimary: '#0F172A',
       textSecondary: '#475569',
-      accent1: pal.primary,
+      accent1: tpl === 'news-alert' ? '#DC2626' : (tpl === 'golden-serif' ? '#B9872B' : pal.primary),
       accent2: pal.accent,
       badgeBg: 'rgba(2, 132, 199, 0.12)',
       dotColor: 'rgba(15, 23, 42, 0.08)',
-      titleFont: tpl === 'magazine-cover' || tpl === 'quote-authority' ? "'DejaVu Serif', Georgia, serif" : "'Liberation Sans', Arial, sans-serif",
+      titleFont: (tpl === 'luxury-serif' || tpl === 'glass-frame' || tpl === 'golden-serif') ? FONT_SERIF : FONT_SANS,
+      templateId: tpl
+    };
+  }
+
+  if (tpl === 'news-alert') {
+    return {
+      isLight: false,
+      bg1: '#09090B',
+      bg2: '#18181B',
+      bg3: '#270A0F',
+      cardBg: 'rgba(24, 24, 27, 0.88)',
+      cardBorder: 'rgba(225, 29, 72, 0.35)',
+      textPrimary: '#FFFFFF',
+      textSecondary: '#E4E4E7',
+      accent1: '#E11D48',
+      accent2: '#FB7185',
+      badgeBg: 'rgba(225, 29, 72, 0.22)',
+      dotColor: 'rgba(255, 255, 255, 0.05)',
+      titleFont: FONT_SANS,
+      templateId: tpl
+    };
+  }
+
+  if (tpl === 'luxury-serif' || tpl === 'script-mix') {
+    return {
+      isLight: false,
+      bg1: '#1C1814',
+      bg2: '#29221C',
+      bg3: '#14110E',
+      cardBg: 'rgba(38, 32, 27, 0.85)',
+      cardBorder: 'rgba(243, 226, 155, 0.35)',
+      textPrimary: '#FFFFFF',
+      textSecondary: '#E7E5E4',
+      accent1: '#F3E29B',
+      accent2: '#D4AF37',
+      badgeBg: 'rgba(243, 226, 155, 0.18)',
+      dotColor: 'rgba(243, 226, 155, 0.06)',
+      titleFont: FONT_SERIF,
+      templateId: tpl
+    };
+  }
+
+  if (tpl === 'golden-serif') {
+    return {
+      isLight: false,
+      bg1: '#030816',
+      bg2: '#07122B',
+      bg3: '#020612',
+      cardBg: 'rgba(7, 18, 43, 0.84)',
+      cardBorder: 'rgba(228, 184, 88, 0.4)',
+      textPrimary: '#FFF2BD',
+      textSecondary: '#E2E8F0',
+      accent1: '#E4B858',
+      accent2: '#FFF2BD',
+      badgeBg: 'rgba(228, 184, 88, 0.16)',
+      dotColor: 'rgba(228, 184, 88, 0.07)',
+      titleFont: FONT_SERIF,
       templateId: tpl
     };
   }
@@ -841,26 +994,26 @@ function getCarouselThemeConfig(templateId = 'editorial-dark', colorTheme = 'bra
       accent2: pal.primary,
       badgeBg: 'rgba(245, 158, 11, 0.22)',
       dotColor: 'rgba(255, 255, 255, 0.06)',
-      titleFont: "'Liberation Sans', Arial, sans-serif",
+      titleFont: FONT_SANS,
       templateId: tpl
     };
   }
 
-  if (tpl === 'magazine-cover') {
+  if (tpl === 'glass-frame' || tpl === 'dual-side') {
     return {
       isLight: false,
-      bg1: '#141418',
-      bg2: '#1E1E24',
-      bg3: '#09090B',
-      cardBg: 'rgba(24, 24, 27, 0.88)',
-      cardBorder: 'rgba(255, 255, 255, 0.22)',
+      bg1: '#181717',
+      bg2: '#272525',
+      bg3: '#121111',
+      cardBg: 'rgba(255, 255, 255, 0.06)',
+      cardBorder: 'rgba(255, 255, 255, 0.32)',
       textPrimary: '#FFFFFF',
-      textSecondary: '#D4D4D8',
-      accent1: colorTheme === 'vibrant' ? '#E11D48' : pal.accent,
-      accent2: pal.primary,
-      badgeBg: 'rgba(225, 29, 72, 0.2)',
+      textSecondary: '#D6D3D1',
+      accent1: '#F8FAFC',
+      accent2: pal.accent,
+      badgeBg: 'rgba(255, 255, 255, 0.12)',
       dotColor: 'rgba(255, 255, 255, 0.05)',
-      titleFont: "'DejaVu Serif', Georgia, serif",
+      titleFont: tpl === 'glass-frame' ? FONT_SERIF : FONT_SANS,
       templateId: tpl
     };
   }
@@ -878,7 +1031,7 @@ function getCarouselThemeConfig(templateId = 'editorial-dark', colorTheme = 'bra
     accent2: pal.primary,
     badgeBg: 'rgba(56, 189, 248, 0.16)',
     dotColor: 'rgba(255, 255, 255, 0.06)',
-    titleFont: tpl === 'quote-authority' ? "'DejaVu Serif', Georgia, serif" : "'Liberation Sans', Arial, sans-serif",
+    titleFont: FONT_SANS,
     templateId: tpl
   };
 }

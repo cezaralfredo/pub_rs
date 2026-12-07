@@ -419,7 +419,7 @@ async function processSocialImages(imageUrl, outputDir, options = {}) {
       const webpPath = path.join(imagesDir, `${baseName}.webp`);
       const jpgPath = path.join(imagesDir, `${baseName}.jpg`);
 
-      // Tenta renderizar via Motor Modular de Templates (7 novos templates)
+      // Tenta renderizar via Motor Modular de Templates (9 estilos profissionais)
       const customRendered = await renderPostWithTemplate({
         templateId: designTemplate,
         colorTheme,
@@ -428,12 +428,13 @@ async function processSocialImages(imageUrl, outputDir, options = {}) {
         height: fmt.height,
         format: fmt.name,
         title: articleTitle,
+        description: options.description || options.article?.description || '',
         brandName,
         brandHandle,
         colors,
         footerText,
         dataAnchor: options.dataAnchor || options.article?.dataAnchor || '',
-        categoryLabel: options.categoryLabel || options.article?.siteName || 'INSIGHT EDITORIAL'
+        categoryLabel: options.categoryLabel || options.article?.siteName || 'DESTAQUE'
       });
 
       if (customRendered) {

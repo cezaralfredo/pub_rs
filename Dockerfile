@@ -17,6 +17,11 @@ RUN npm install --omit=dev
 # Copiar código-fonte da aplicação
 COPY . .
 
+# Instalar fontes Google Fonts do projeto para renderização fiel em Sharp/SVG
+RUN mkdir -p /usr/share/fonts/truetype/social360 \
+    && cp /app/assets/fonts/*.ttf /usr/share/fonts/truetype/social360/ \
+    && fc-cache -fv
+
 # Garantir existência das pastas de persistência
 RUN mkdir -p /app/data /app/output /app/config/clients
 
