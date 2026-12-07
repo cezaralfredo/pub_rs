@@ -45,6 +45,8 @@ async function runPipeline({
   topic,
   archetype = 'dica',
   visualStyle,
+  designTemplate = 'auto',
+  colorTheme = 'brand',
   clientId = 'anaue-design',
   provider,
   model,
@@ -180,6 +182,10 @@ async function runPipeline({
     client: clientConfig,
     title: article.title,
     article,
+    archetype,
+    dataAnchor,
+    designTemplate,
+    colorTheme,
     aiImage: effectiveAiImage,
     imageProvider,
     visualStyle: visualStyle || article.visualStyle,
@@ -226,7 +232,9 @@ async function runPipeline({
       article,
       client: clientConfig,
       copies,
-      outputDir
+      outputDir,
+      designTemplate: article.designTemplate || designTemplate,
+      colorTheme: article.colorTheme || colorTheme
     });
 
     onProgress({

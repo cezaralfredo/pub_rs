@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
+const { getCarouselThemeConfig } = require('./designTemplates');
 
 /**
  * Escapa caracteres para renderização segura em SVG.
@@ -211,13 +212,27 @@ function renderSlideSvg({
   text = '',
   brandName = 'Marca',
   brandHandle = '',
-  colors = ['#38bdf8', '#818cf8']
+  colors = ['#38bdf8', '#818cf8'],
+  designTemplate = 'editorial-dark',
+  colorTheme = 'brand'
 }) {
   const width = 1080;
   const height = 1350;
 
-  const color1 = colors[0] || '#38bdf8';
-  const color2 = colors[1] || '#818cf8';
+  const theme = getCarouselThemeConfig(designTemplate, colorTheme, colors);
+  const color1 = theme.accent1 || colors[0] || '#38bdf8';
+  const color2 = theme.accent2 || colors[1] || '#818cf8';
+  const textMain = theme.textPrimary;
+  const textSub = theme.textSecondary;
+  const cardFill = theme.cardBg;
+  const cardStroke = theme.cardBorder;
+  const titleFont = theme.titleFont;
+  const bodyFont = "'Liberation Sans', 'DejaVu Sans', Arial, sans-serif";
+  const trackBg = theme.isLight ? '#E2E8F0' : '#1E293B';
+  const pillFill = theme.isLight ? '#FFFFFF' : 'rgba(255,255,255,0.08)';
+  const frameAccent = theme.templateId === 'bold-impact' || theme.templateId === 'magazine-cover'
+    ? `<rect x="28" y="28" width="${width - 56}" height="${height - 56}" fill="none" stroke="${color1}" stroke-opacity="${theme.templateId === 'bold-impact' ? '0.65' : '0.32'}" stroke-width="${theme.templateId === 'bold-impact' ? '3' : '2'}" />`
+    : '';
 
   const cleanBrand = escapeXml(brandName).toUpperCase();
   const cleanHandle = escapeXml(brandHandle);
@@ -238,58 +253,58 @@ function renderSlideSvg({
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#070c18" />
-          <stop offset="60%" stop-color="#0f172a" />
-          <stop offset="100%" stop-color="#1e1b4b" />
+          <stop offset="0%" stop-color="${theme.bg1}" />
+          <stop offset="60%" stop-color="${theme.bg2}" />
+          <stop offset="100%" stop-color="${theme.bg3}" />
         </linearGradient>
         <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="${color1}" />
           <stop offset="100%" stop-color="${color2}" />
         </linearGradient>
+        <pattern id="slideDots" width="38" height="38" patternUnits="userSpaceOnUse">
+          <circle cx="19" cy="19" r="1.2" fill="${theme.dotColor}" />
+        </pattern>
       </defs>
 
-      <!-- Background escuro com profundidade -->
       <rect width="100%" height="100%" fill="url(#bgGrad)" />
-
-      <!-- Luzes volumétricas sutis -->
-      <circle cx="${width - 150}" cy="220" r="350" fill="${color1}" opacity="0.12" filter="blur(90px)" />
-      <circle cx="150" cy="${height - 220}" r="320" fill="${color2}" opacity="0.10" filter="blur(80px)" />
+      <rect width="100%" height="100%" fill="url(#slideDots)" />
+      ${frameAccent}
 
       <!-- Barra superior / Header -->
-      <rect x="90" y="80" width="${cleanBrand.length * 15 + 50}" height="42" rx="21" fill="#ffffff" fill-opacity="0.08" stroke="${color1}" stroke-width="1.5" />
-      <text x="115" y="107" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="700" fill="${color1}" letter-spacing="2">
+      <rect x="90" y="80" width="${Math.min(540, cleanBrand.length * 15 + 56)}" height="42" rx="21" fill="${pillFill}" stroke="${color1}" stroke-width="1.5" />
+      <text x="115" y="107" font-family="${bodyFont}" font-size="16" font-weight="700" fill="${color1}" letter-spacing="2">
         ${cleanBrand}
       </text>
 
-      <text x="${width - 90}" y="108" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600" fill="#94a3b8" letter-spacing="1">
+      <text x="${width - 90}" y="108" text-anchor="end" font-family="${bodyFont}" font-size="16" font-weight="600" fill="${textSub}" letter-spacing="1">
         CARROSSEL EXCLUSIVO
       </text>
 
       <!-- Badge de Categoria / Tag -->
-      <rect x="90" y="240" width="180" height="36" rx="8" fill="${color1}" fill-opacity="0.15" />
-      <text x="180" y="264" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="${color1}" letter-spacing="1.5">
+      <rect x="90" y="240" width="190" height="36" rx="8" fill="${theme.badgeBg}" />
+      <text x="185" y="264" text-anchor="middle" font-family="${bodyFont}" font-size="15" font-weight="700" fill="${color1}" letter-spacing="1.5">
         GUIA PRÁTICO
       </text>
 
       <!-- Título Principal -->
-      <text x="90" y="380" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="58" font-weight="800" fill="#f8fafc" letter-spacing="-1">
+      <text x="90" y="380" font-family="${titleFont}" font-size="58" font-weight="800" fill="${textMain}" letter-spacing="-1">
         ${titleSpans}
       </text>
 
       <!-- Linha divisória de destaque -->
-      <line x1="90" y1="780" x2="320" y2="780" stroke="url(#accentGrad)" stroke-width="4" stroke-linecap="round" />
+      <line x1="90" y1="780" x2="320" y2="780" stroke="url(#accentGrad)" stroke-width="5" stroke-linecap="round" />
 
       <!-- Subtítulo / Lead -->
-      <text x="90" y="850" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="400" fill="#cbd5e1" letter-spacing="-0.2">
+      <text x="90" y="850" font-family="${bodyFont}" font-size="28" font-weight="400" fill="${textSub}" letter-spacing="-0.2">
         ${subSpans}
       </text>
 
       <!-- Rodapé / Indicador de Swipe -->
-      <rect x="90" y="${height - 180}" width="${width - 180}" height="90" rx="18" fill="#ffffff" fill-opacity="0.05" stroke="#334155" stroke-width="1" />
-      <text x="140" y="${height - 128}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" fill="#f8fafc">
+      <rect x="90" y="${height - 180}" width="${width - 180}" height="90" rx="18" fill="${cardFill}" stroke="${cardStroke}" stroke-width="1.5" />
+      <text x="140" y="${height - 128}" font-family="${bodyFont}" font-size="20" font-weight="600" fill="${textMain}">
         Deslize para ver os insights
       </text>
-      <text x="${width - 140}" y="${height - 126}" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800" fill="${color1}">
+      <text x="${width - 140}" y="${height - 126}" text-anchor="end" font-family="${bodyFont}" font-size="28" font-weight="800" fill="${color1}">
         ➔
       </text>
     </svg>
@@ -312,67 +327,55 @@ function renderSlideSvg({
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#070c18" />
-          <stop offset="50%" stop-color="#0f172a" />
-          <stop offset="100%" stop-color="#1e1b4b" />
-        </linearGradient>
-        <linearGradient id="btnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="${color1}" />
-          <stop offset="100%" stop-color="${color2}" />
+          <stop offset="0%" stop-color="${theme.bg1}" />
+          <stop offset="50%" stop-color="${theme.bg2}" />
+          <stop offset="100%" stop-color="${theme.bg3}" />
         </linearGradient>
       </defs>
 
       <rect width="100%" height="100%" fill="url(#bgGrad)" />
-
-      <!-- Glow central -->
-      <circle cx="${width / 2}" cy="${height / 2}" r="380" fill="${color1}" opacity="0.12" filter="blur(100px)" />
+      ${frameAccent}
 
       <!-- Top Header -->
-      <text x="${width / 2}" y="120" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="700" fill="${color1}" letter-spacing="3">
+      <text x="${width / 2}" y="120" text-anchor="middle" font-family="${bodyFont}" font-size="20" font-weight="700" fill="${color1}" letter-spacing="3">
         ${cleanBrand}
       </text>
 
       <!-- Ícone de Salvamento / Destaque -->
-      <rect x="${width / 2 - 45}" y="280" width="90" height="90" rx="45" fill="${color1}" fill-opacity="0.15" stroke="${color1}" stroke-width="2" />
-      <text x="${width / 2}" y="338" text-anchor="middle" font-size="38">💾</text>
+      <rect x="${width / 2 - 45}" y="270" width="90" height="90" rx="45" fill="${theme.badgeBg}" stroke="${color1}" stroke-width="2" />
+      <text x="${width / 2}" y="330" text-anchor="middle" font-family="${bodyFont}" font-weight="900" font-size="34" fill="${color1}">★</text>
 
       <!-- Headline de Fechamento -->
-      <text x="${width / 2}" y="480" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="52" font-weight="800" fill="#f8fafc" letter-spacing="-0.5">
+      <text x="${width / 2}" y="470" text-anchor="middle" font-family="${titleFont}" font-size="52" font-weight="800" fill="${textMain}" letter-spacing="-0.5">
         ${ctaSpans}
       </text>
 
       <!-- Subtítulo -->
-      <text x="${width / 2}" y="680" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="26" font-weight="400" fill="#94a3b8">
+      <text x="${width / 2}" y="670" text-anchor="middle" font-family="${bodyFont}" font-size="26" font-weight="400" fill="${textSub}">
         ${subSpans}
       </text>
 
       <!-- Cards de Ação Recomendada -->
       <g transform="translate(100, 840)">
-        <!-- Ação 1: Salvar -->
-        <rect x="0" y="0" width="${width - 200}" height="84" rx="16" fill="#ffffff" fill-opacity="0.04" stroke="#334155" stroke-width="1" />
-        <text x="35" y="52" font-size="28">📌</text>
-        <text x="85" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600" fill="#f8fafc">
-          Salve este post para consultar quando precisar
+        <rect x="0" y="0" width="${width - 200}" height="84" rx="16" fill="${cardFill}" stroke="${cardStroke}" stroke-width="1.5" />
+        <text x="40" y="52" font-family="${bodyFont}" font-size="22" font-weight="600" fill="${textMain}">
+          1. Salve este post para consultar quando precisar
         </text>
 
-        <!-- Ação 2: Compartilhar -->
-        <rect x="0" y="105" width="${width - 200}" height="84" rx="16" fill="#ffffff" fill-opacity="0.04" stroke="#334155" stroke-width="1" />
-        <text x="35" y="157" font-size="28">💬</text>
-        <text x="85" y="157" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600" fill="#f8fafc">
-          Deixe sua visão nos comentários
+        <rect x="0" y="105" width="${width - 200}" height="84" rx="16" fill="${cardFill}" stroke="${cardStroke}" stroke-width="1.5" />
+        <text x="40" y="157" font-family="${bodyFont}" font-size="22" font-weight="600" fill="${textMain}">
+          2. Deixe sua visão nos comentários
         </text>
 
-        <!-- Ação 3: Seguir -->
-        <rect x="0" y="210" width="${width - 200}" height="84" rx="16" fill="#ffffff" fill-opacity="0.04" stroke="#334155" stroke-width="1" />
-        <text x="35" y="262" font-size="28">🚀</text>
-        <text x="85" y="262" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600" fill="#f8fafc">
-          Siga ${cleanHandle || cleanBrand} para mais estratégias
+        <rect x="0" y="210" width="${width - 200}" height="84" rx="16" fill="${cardFill}" stroke="${cardStroke}" stroke-width="1.5" />
+        <text x="40" y="262" font-family="${bodyFont}" font-size="22" font-weight="600" fill="${textMain}">
+          3. Siga ${cleanHandle || cleanBrand} para mais estratégias
         </text>
       </g>
 
       <!-- Rodapé -->
-      <text x="${width / 2}" y="${height - 70}" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="600" fill="#94a3b8">
-        Design - Marketing - IA  |  anauedesign.com.br
+      <text x="${width / 2}" y="${height - 70}" text-anchor="middle" font-family="${bodyFont}" font-size="18" font-weight="600" fill="${textSub}">
+        ${cleanBrand}  |  Conteúdo Estratégico
       </text>
     </svg>
     `;
@@ -387,7 +390,7 @@ function renderSlideSvg({
   ).join('\n');
 
   const textSpans = textLines.map((line, idx) =>
-    `<tspan x="90" dy="${idx === 0 ? 0 : 44}">${escapeXml(line)}</tspan>`
+    `<tspan x="135" dy="${idx === 0 ? 0 : 44}">${escapeXml(line)}</tspan>`
   ).join('\n');
 
   const stepNumber = String(slideIndex).padStart(2, '0');
@@ -397,9 +400,9 @@ function renderSlideSvg({
   <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#070c18" />
-        <stop offset="50%" stop-color="#0f172a" />
-        <stop offset="100%" stop-color="#141d33" />
+        <stop offset="0%" stop-color="${theme.bg1}" />
+        <stop offset="50%" stop-color="${theme.bg2}" />
+        <stop offset="100%" stop-color="${theme.bg3}" />
       </linearGradient>
       <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
         <stop offset="0%" stop-color="${color1}" />
@@ -408,51 +411,49 @@ function renderSlideSvg({
     </defs>
 
     <rect width="100%" height="100%" fill="url(#bgGrad)" />
-
-    <!-- Iluminação de fundo -->
-    <circle cx="${width - 100}" cy="180" r="300" fill="${color1}" opacity="0.08" filter="blur(80px)" />
+    ${frameAccent}
 
     <!-- Barra Superior: Nome da Marca & Contador de Slides -->
-    <text x="90" y="105" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700" fill="${color1}" letter-spacing="2">
+    <text x="90" y="105" font-family="${bodyFont}" font-size="18" font-weight="700" fill="${color1}" letter-spacing="2">
       ${cleanBrand}
     </text>
 
     <!-- Indicador de Página (ex: 02 / 06) -->
-    <rect x="${width - 210}" y="74" width="120" height="40" rx="20" fill="#ffffff" fill-opacity="0.08" stroke="#334155" stroke-width="1" />
-    <text x="${width - 150}" y="100" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="700" fill="#f8fafc">
+    <rect x="${width - 210}" y="74" width="120" height="40" rx="20" fill="${pillFill}" stroke="${cardStroke}" stroke-width="1.5" />
+    <text x="${width - 150}" y="100" text-anchor="middle" font-family="${bodyFont}" font-size="16" font-weight="700" fill="${textMain}">
       ${stepNumber} / ${totalNumber}
     </text>
 
     <!-- Linha de Progresso Visual -->
-    <rect x="90" y="140" width="${width - 180}" height="4" rx="2" fill="#1e293b" />
-    <rect x="90" y="140" width="${((width - 180) / totalSlides) * slideIndex}" height="4" rx="2" fill="url(#accentGrad)" />
+    <rect x="90" y="140" width="${width - 180}" height="5" rx="2.5" fill="${trackBg}" />
+    <rect x="90" y="140" width="${((width - 180) / totalSlides) * slideIndex}" height="5" rx="2.5" fill="url(#accentGrad)" />
 
     <!-- Badge do Número do Passo / Insight -->
     <g transform="translate(90, 240)">
-      <rect x="0" y="0" width="140" height="64" rx="14" fill="${color1}" fill-opacity="0.15" stroke="${color1}" stroke-width="1.5" />
-      <text x="70" y="42" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800" fill="${color1}" letter-spacing="2">
+      <rect x="0" y="0" width="140" height="64" rx="14" fill="${theme.badgeBg}" stroke="${color1}" stroke-width="1.5" />
+      <text x="70" y="42" text-anchor="middle" font-family="${bodyFont}" font-size="28" font-weight="800" fill="${color1}" letter-spacing="2">
         #${stepNumber}
       </text>
     </g>
 
     <!-- Headline do Ponto Chave -->
-    <text x="90" y="420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" fill="#f8fafc" letter-spacing="-0.5">
+    <text x="90" y="420" font-family="${titleFont}" font-size="44" font-weight="800" fill="${textMain}" letter-spacing="-0.5">
       ${headSpans}
     </text>
 
-    <!-- Box de Conteúdo Explicativo com Card Escuro -->
-    <rect x="90" y="660" width="${width - 180}" height="420" rx="24" fill="#ffffff" fill-opacity="0.03" stroke="#334155" stroke-width="1.2" />
-    <line x1="90" y1="660" x2="90" y2="1080" stroke="${color1}" stroke-width="6" />
+    <!-- Box de Conteúdo Explicativo -->
+    <rect x="90" y="660" width="${width - 180}" height="420" rx="24" fill="${cardFill}" stroke="${cardStroke}" stroke-width="1.5" />
+    <line x1="90" y1="684" x2="90" y2="1056" stroke="${color1}" stroke-width="7" stroke-linecap="round" />
 
-    <text x="135" y="740" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="400" fill="#cbd5e1" letter-spacing="-0.1">
+    <text x="135" y="740" font-family="${bodyFont}" font-size="28" font-weight="400" fill="${textSub}" letter-spacing="-0.1">
       ${textSpans}
     </text>
 
     <!-- Rodapé -->
-    <text x="90" y="${height - 90}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="600" fill="#64748b">
+    <text x="90" y="${height - 90}" font-family="${bodyFont}" font-size="18" font-weight="600" fill="${textSub}">
       ${cleanHandle || cleanBrand}
     </text>
-    <text x="${width - 90}" y="${height - 90}" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700" fill="${color1}">
+    <text x="${width - 90}" y="${height - 90}" text-anchor="end" font-family="${bodyFont}" font-size="18" font-weight="700" fill="${color1}">
       Deslize ➔
     </text>
   </svg>
@@ -462,10 +463,12 @@ function renderSlideSvg({
 /**
  * Motor Principal: Gera todos os slides do carrossel e compila o PDF.
  */
-async function generateCarousel({ article, client, copies = {}, outputDir }) {
+async function generateCarousel({ article, client, copies = {}, outputDir, designTemplate, colorTheme }) {
   const brandName = client.brandName || client.name || 'Marca';
   const brandHandle = client.brandHandle || '';
   const colors = client.visualIdentity?.preferredColors || ['#38bdf8', '#818cf8'];
+  const activeTemplate = designTemplate || article?.designTemplate || 'editorial-dark';
+  const activeColorTheme = colorTheme || article?.colorTheme || 'brand';
 
   // Diretório do carrossel
   const carouselDir = path.join(outputDir, 'images', 'carousel');
@@ -478,7 +481,7 @@ async function generateCarousel({ article, client, copies = {}, outputDir }) {
   const slidesData = data.slides || [];
   const totalSlides = slidesData.length + 2; // Capa + Conteúdo + CTA
 
-  console.log(`   📑 [CARROSSEL] Gerando ${totalSlides} slides no formato 4:5 (1080x1350)...`);
+  console.log(`   📑 [CARROSSEL] Gerando ${totalSlides} slides (Template: ${activeTemplate} | Paleta: ${activeColorTheme})...`);
 
   const slideImages = [];
   const generatedSlidesInfo = [];
@@ -492,7 +495,9 @@ async function generateCarousel({ article, client, copies = {}, outputDir }) {
     subtitle: data.subtitle,
     brandName,
     brandHandle,
-    colors
+    colors,
+    designTemplate: activeTemplate,
+    colorTheme: activeColorTheme
   });
   const coverJpg = await sharp(Buffer.from(coverSvg)).jpeg({ quality: 92 }).toBuffer();
   const coverWebp = await sharp(Buffer.from(coverSvg)).webp({ quality: 92 }).toBuffer();
@@ -521,7 +526,9 @@ async function generateCarousel({ article, client, copies = {}, outputDir }) {
       text: s.text,
       brandName,
       brandHandle,
-      colors
+      colors,
+      designTemplate: activeTemplate,
+      colorTheme: activeColorTheme
     });
 
     const contentJpg = await sharp(Buffer.from(contentSvg)).jpeg({ quality: 92 }).toBuffer();
@@ -550,7 +557,9 @@ async function generateCarousel({ article, client, copies = {}, outputDir }) {
     text: data.cta,
     brandName,
     brandHandle,
-    colors
+    colors,
+    designTemplate: activeTemplate,
+    colorTheme: activeColorTheme
   });
   const ctaJpg = await sharp(Buffer.from(ctaSvg)).jpeg({ quality: 92 }).toBuffer();
   const ctaWebp = await sharp(Buffer.from(ctaSvg)).webp({ quality: 92 }).toBuffer();

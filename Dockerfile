@@ -1,8 +1,9 @@
 FROM node:20-slim
 
-# Instalar dependências necessárias para sharp, ffmpeg e utilitários
+# Instalar dependências necessárias para sharp, ffmpeg, fontes tipográficas e utilitários
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl ffmpeg \
+    curl ffmpeg fontconfig fonts-dejavu-core fonts-liberation \
+    && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

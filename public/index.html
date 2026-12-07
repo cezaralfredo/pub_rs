@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/style.css?v=3.2.1">
+  <link rel="stylesheet" href="css/style.css?v=3.4.0">
 </head>
 <body class="dark-theme">
 
@@ -431,6 +431,10 @@
                     <option value="minimalist-3d">🧊 3D Minimalista Contemporâneo</option>
                     <option value="corporate-photo">📸 Fotografia Editorial Corporativa</option>
                     <option value="tech-vector">📐 Vetor Tech Isométrico</option>
+                    <option value="editorial-magazine">📰 Fotografia de Revista (Luz Natural & Luxo)</option>
+                    <option value="swiss-abstract">🎨 Abstrato Geométrico Suíço (Bauhaus)</option>
+                    <option value="warm-lifestyle">☀️ Lifestyle Contemporâneo (Luz Quente)</option>
+                    <option value="editorial-illustration">🖌️ Ilustração Editorial (The Economist)</option>
                   </select>
                 </div>
               </div>
@@ -463,6 +467,38 @@
                 </label>
               </div>
 
+            </div>
+
+            <!-- Linha Dedicada de Direção de Design (Template + Paleta) -->
+            <div class="editorial-matrix-grid" style="margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
+              <div class="control-group">
+                <label for="form-design-template-select" class="control-label">Template de Design (Layout das Artes & Carrossel)</label>
+                <div class="custom-select-wrap">
+                  <select id="form-design-template-select" class="control-input">
+                    <option value="auto" selected>✨ Automático (Escolhe pelo Arquétipo Editorial)</option>
+                    <option value="editorial-dark">🌑 Editorial Dark (Foto Cheia + Degradê)</option>
+                    <option value="editorial-light">📰 Revista Light (Papel Creme + Foto Emoldurada)</option>
+                    <option value="split-screen">◧ Split-Screen 50/50 (Imagem + Bloco da Marca)</option>
+                    <option value="bold-impact">⚡ Bold Impact / Brutalista (Tipografia Gigante)</option>
+                    <option value="glass-tech">🧊 Glassmorphism Tech (Cartão Translúcido)</option>
+                    <option value="quote-authority">❝ Quote Autoridade (Aspas Gigantes & Tese)</option>
+                    <option value="data-kpi">📊 Data / KPI Destaque (Número Gigante E-E-A-T)</option>
+                    <option value="magazine-cover">🏛️ Capa de Revista (Masthead Editorial)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label for="form-color-theme-select" class="control-label">Paleta de Cores do Layout</label>
+                <div class="custom-select-wrap">
+                  <select id="form-color-theme-select" class="control-input">
+                    <option value="brand" selected>🎨 Cores da Marca (Identidade do Cliente)</option>
+                    <option value="dark">🌑 Dark Premium (Obsidian & Ciano)</option>
+                    <option value="light">☀️ Editorial Light (Papel & Tinta Escura)</option>
+                    <option value="vibrant">🔥 Alto Contraste (Vibrante & Impacto)</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -849,6 +885,58 @@
             <div class="spinner" style="margin: 0 auto 10px; width: 30px; height: 30px; border-width: 3px;"></div>
             <span id="bg-image-status-text" style="font-size: 13px; color: #38bdf8; font-weight: 600;">Gerando nova imagem conceitual de background com IA...</span>
           </div>
+        </div>
+
+        <!-- Estúdio de Design: Troca Instantânea de Template & Paleta (Custo Zero de IA) -->
+        <div class="design-studio-panel glass-panel" id="design-studio-panel">
+          <div class="design-studio-header">
+            <div>
+              <h3 class="design-studio-title">🎨 Estúdio de Design — Trocar Layout em 1 Clique</h3>
+              <p class="design-studio-sub">Re-renderiza instantaneamente os 4 formatos (16:9, 4:5, 1:1, 9:16) e o Carrossel PDF sem gastar créditos de IA.</p>
+            </div>
+            <div class="design-palette-pills" id="studio-palette-pills" role="group" aria-label="Paleta de Cores">
+              <button type="button" class="palette-pill active" data-palette="brand">🎨 Marca</button>
+              <button type="button" class="palette-pill" data-palette="dark">🌑 Dark</button>
+              <button type="button" class="palette-pill" data-palette="light">☀️ Light</button>
+              <button type="button" class="palette-pill" data-palette="vibrant">🔥 Vibrante</button>
+            </div>
+          </div>
+
+          <div class="design-templates-grid" id="studio-design-templates-grid">
+            <button type="button" class="design-tpl-card active" data-template="editorial-dark">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #090f1f 0%, #1e293b 100%); border-bottom: 3px solid #38bdf8;">🌑</span>
+              <span class="tpl-name">Editorial Dark</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="editorial-light">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #f8f6f1 0%, #e7e2d8 100%); color: #0f172a; border-bottom: 3px solid #0f172a;">📰</span>
+              <span class="tpl-name">Revista Light</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="split-screen">
+              <span class="tpl-swatch" style="background: linear-gradient(90deg, #0d152a 50%, #0284c7 50%); border-bottom: 3px solid #38bdf8;">◧</span>
+              <span class="tpl-name">Split 50/50</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="bold-impact">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #111827 0%, #000000 100%); border-bottom: 3px solid #f59e0b;">⚡</span>
+              <span class="tpl-name">Bold Impact</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="glass-tech">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #0f172a 0%, #312e81 100%); border-bottom: 3px solid #818cf8;">🧊</span>
+              <span class="tpl-name">Glass Tech</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="quote-authority">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #0b132b 0%, #1c2541 100%); border-bottom: 3px solid #10b981;">❝</span>
+              <span class="tpl-name">Quote Tese</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="data-kpi">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #050b18 0%, #0f2942 100%); border-bottom: 3px solid #00d2ff;">📊</span>
+              <span class="tpl-name">Data / KPI</span>
+            </button>
+            <button type="button" class="design-tpl-card" data-template="magazine-cover">
+              <span class="tpl-swatch" style="background: linear-gradient(135deg, #18181b 0%, #27272a 100%); border-bottom: 3px solid #e11d48;">🏛️</span>
+              <span class="tpl-name">Capa Revista</span>
+            </button>
+          </div>
+          <div id="design-studio-status" class="design-studio-status hidden"></div>
         </div>
 
         <div class="media-grid">
@@ -2010,6 +2098,6 @@
   <div id="toast-container" class="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/app.js?v=3.3.0"></script>
+  <script src="js/app.js?v=3.4.0"></script>
 </body>
 </html>

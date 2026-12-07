@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 const { generateAiImageIfPossible } = require('./imageGen');
+const { resolveDesignTemplateId, renderPostWithTemplate } = require('./designTemplates');
 
 /**
  * Escapa caracteres especiais para SVG seguro.
@@ -361,6 +362,29 @@ async function processSocialImages(imageUrl, outputDir, options = {}) {
       }
     }
 
+    // Persiste o background limpo (sem texto) para permitir troca instantânea de design no Estúdio
+    try {
+      const cleanBgPath = path.join(imagesDir, 'bg_source_original.jpg');
+      if (!fs.existsSync(cleanBgPath) || options.forceSaveCleanBg) {
+        await sharp(inputBuffer).jpeg({ quality: 92 }).toFile(cleanBgPath);
+      }
+    } catch (bgSaveErr) {
+      console.warn(`   ⚠️ [Mídia] Aviso ao salvar bg_source_original.jpg: ${bgSaveErr.message}`);
+    }
+
+    const designTemplate = resolveDesignTemplateId(
+      options.designTemplate || options.article?.designTemplate || 'auto',
+      options.archetype || options.article?.archetype
+    );
+    const colorTheme = (options.colorTheme || options.article?.colorTheme || 'brand').trim().toLowerCase();
+
+    if (options.article) {
+      options.article.designTemplate = designTemplate;
+      options.article.colorTheme = colorTheme;
+    }
+
+    console.log(`   🎨 [Design Engine] Template ativo: "${designTemplate}" | Paleta: "${colorTheme}"`);
+
     const formats = [
       {
         name: 'linkedin_twitter_facebook_16x9',
@@ -395,7 +419,27 @@ async function processSocialImages(imageUrl, outputDir, options = {}) {
       const webpPath = path.join(imagesDir, `${baseName}.webp`);
       const jpgPath = path.join(imagesDir, `${baseName}.jpg`);
 
-      if (fmt.height > fmt.width) {
+      // Tenta renderizar via Motor Modular de Templates (7 novos templates)
+      const customRendered = await renderPostWithTemplate({
+        templateId: designTemplate,
+        colorTheme,
+        inputBuffer,
+        width: fmt.width,
+        height: fmt.height,
+        format: fmt.name,
+        title: articleTitle,
+        brandName,
+        brandHandle,
+        colors,
+        footerText,
+        dataAnchor: options.dataAnchor || options.article?.dataAnchor || '',
+        categoryLabel: options.categoryLabel || options.article?.siteName || 'INSIGHT EDITORIAL'
+      });
+
+      if (customRendered) {
+        await sharp(customRendered).webp({ quality: 90 }).toFile(webpPath);
+        await sharp(customRendered).jpeg({ quality: 90 }).toFile(jpgPath);
+      } else if (fmt.height > fmt.width) {
         // Formatos verticais (4:5 Retrato Padrão e 9:16 Vertical)
         // Fundo estendido com blur suave
         const background = await sharp(inputBuffer)

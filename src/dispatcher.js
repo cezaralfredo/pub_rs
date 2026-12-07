@@ -173,7 +173,11 @@ ${copies.facebook.post}
       slug: article.slug,
       siteName: article.siteName,
       visualPromptHint: article.visualPromptHint || '',
-      visualStyle: article.visualStyle || client.visualIdentity?.style || 'dark-cinematic'
+      visualStyle: article.visualStyle || client.visualIdentity?.style || 'dark-cinematic',
+      designTemplate: article.designTemplate || 'editorial-dark',
+      colorTheme: article.colorTheme || 'brand',
+      archetype: article.archetype || '',
+      dataAnchor: article.dataAnchor || ''
     },
     images,
     carousel: carousel || null,

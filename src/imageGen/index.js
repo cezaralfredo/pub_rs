@@ -8,7 +8,11 @@ const STYLE_DESCRIPTIONS = {
   'dark-cinematic': 'Dark moody cinematic atmosphere, deep obsidian and charcoal background, dramatic volumetric rim lighting, subtle neon cyan or electric blue glows, ultra-high-definition 8k cinematic composition, sleek depth of field.',
   'minimalist-3d': 'Clean minimalist 3D isometric render, smooth matte clay textures, floating geometric shapes, frosted glass details, soft studio ambient lighting, elegant contemporary design inspired by Apple and Stripe aesthetics.',
   'corporate-photo': 'Prestigious editorial business photography, authentic modern high-tech workspace, natural directional window light, shallow depth of field, candid executive posture, shot on Hasselblad 100mm lens.',
-  'tech-vector': 'Sleek futuristic digital vector illustration, refined network nodes and data flow connections, sophisticated enterprise tech gradients, clean isometric technology architecture.'
+  'tech-vector': 'Sleek futuristic digital vector illustration, refined network nodes and data flow connections, sophisticated enterprise tech gradients, clean isometric technology architecture.',
+  'editorial-magazine': 'Luxury editorial magazine photography, warm sunlit architectural interior, crisp natural shadows, rich tactile surfaces like travertine and brushed brass, Kinfolk and Monocle aesthetic, shot on medium format film.',
+  'swiss-abstract': 'Modern Swiss graphic design abstract composition, bold Bauhaus geometric forms, refined matte paper grain texture, balanced negative space, museum-grade contemporary art direction.',
+  'warm-lifestyle': 'Authentic warm contemporary lifestyle photography, golden hour sunlight streaming through modern studio windows, organic textures, welcoming human-centric atmosphere, Kodak Portra 400 film aesthetic.',
+  'editorial-illustration': 'Sophisticated conceptual editorial illustration in the style of The Economist and The New Yorker, clean vector shapes with subtle stippled grain texture, smart visual metaphor, refined limited color palette.'
 };
 
 /**

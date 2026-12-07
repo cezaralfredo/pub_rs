@@ -7,6 +7,7 @@ const { runPipeline, loadClientConfig } = require('./src/pipeline');
 const { detectAvailableProviders, testLlmConnection } = require('./src/llm');
 const { suggestTopicIdeas, ARCHETYPES, EDITORIAL_ANGLES, EDITORIAL_DEPTHS, CONVERSION_GOALS } = require('./src/topicSynthesizer');
 const { STYLE_DESCRIPTIONS } = require('./src/imageGen');
+const { DESIGN_TEMPLATES, resolveDesignTemplateId } = require('./src/designTemplates');
 const { validatePublicUrl, sanitizeIdentifier, safePathResolve } = require('./src/security/validator');
 const { maskClientSecrets, mergeClientSecrets } = require('./src/security/masker');
 const {
@@ -1563,8 +1564,11 @@ app.post('/api/packages/:packageId/regenerate-image', requireAuth, rateLimiter, 
       title: article.title,
       article,
       aiImage: true,
+      forceSaveCleanBg: true,
       imageProvider,
       visualStyle,
+      designTemplate: req.body?.designTemplate || article.designTemplate || 'editorial-dark',
+      colorTheme: req.body?.colorTheme || article.colorTheme || 'brand',
       visualPromptHint,
       seed: Math.floor(Math.random() * 9999999)
     });
@@ -1598,6 +1602,115 @@ app.post('/api/packages/:packageId/regenerate-image', requireAuth, rateLimiter, 
     });
   } catch (err) {
     console.error(`[IMAGEM ERRO] Falha ao regenerar imagem para ${req.params.packageId}:`, err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Listar templates visuais disponíveis no Motor de Design
+app.get('/api/design-templates', requireAuth, (req, res) => {
+  res.json({
+    ok: true,
+    templates: DESIGN_TEMPLATES,
+    colorThemes: [
+      { id: 'brand', name: 'Cores da Marca' },
+      { id: 'dark', name: 'Dark Premium' },
+      { id: 'light', name: 'Editorial Light' },
+      { id: 'vibrant', name: 'Alto Contraste' }
+    ]
+  });
+});
+
+// Trocar Template de Design e Paleta de Cores instantaneamente (< 1s, custo zero de IA)
+app.post('/api/packages/:packageId/restyle', requireAuth, rateLimiter, async (req, res) => {
+  try {
+    const safePackageId = sanitizeIdentifier(req.params.packageId);
+    const outputBase = path.join(__dirname, 'output');
+    const packageDir = safePathResolve(outputBase, safePackageId);
+
+    if (!fs.existsSync(packageDir)) {
+      return res.status(404).json({ error: 'Pacote não encontrado.' });
+    }
+
+    const payloadPath = path.join(packageDir, 'payload.json');
+    if (!fs.existsSync(payloadPath)) {
+      return res.status(400).json({ error: 'payload.json do pacote não encontrado.' });
+    }
+
+    const payload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+    const { loadClientConfig } = require('./src/pipeline');
+    const { processSocialImages } = require('./src/imageProcessor');
+    const { generateCarousel } = require('./src/carouselGenerator');
+
+    const clientId = typeof payload.client === 'object' ? (payload.client?.id || 'anaue-design') : (payload.client || 'anaue-design');
+    const client = loadClientConfig(clientId);
+    const article = payload.article || { title: 'Artigo em Destaque', slug: safePackageId };
+
+    const requestedTemplate = (req.body?.designTemplate || 'editorial-dark').trim().toLowerCase();
+    const colorTheme = (req.body?.colorTheme || article.colorTheme || 'brand').trim().toLowerCase();
+    const resolvedTemplate = resolveDesignTemplateId(requestedTemplate, article.archetype);
+    const customTitle = (req.body?.customTitle || '').trim();
+    const includeCarousel = req.body?.includeCarousel !== false;
+
+    const imagesDir = path.join(packageDir, 'images');
+    const bgCandidates = [
+      path.join(imagesDir, 'bg_source_original.jpg'),
+      path.join(imagesDir, 'ai_cover_original.jpg'),
+      path.join(imagesDir, 'custom_bg_upload.jpg'),
+      path.join(imagesDir, 'linkedin_twitter_facebook_16x9.jpg')
+    ];
+    const sourceBgPath = bgCandidates.find(p => fs.existsSync(p)) || null;
+
+    if (customTitle) {
+      article.title = customTitle;
+    }
+    article.designTemplate = resolvedTemplate;
+    article.colorTheme = colorTheme;
+
+    console.log(`\n🎨 [DESIGN STUDIO] Re-estilizando pacote ${safePackageId} -> Template: "${resolvedTemplate}" | Paleta: "${colorTheme}"`);
+
+    const images = await processSocialImages(sourceBgPath, packageDir, {
+      client,
+      title: article.title,
+      article,
+      archetype: article.archetype,
+      dataAnchor: article.dataAnchor,
+      designTemplate: resolvedTemplate,
+      colorTheme,
+      aiImage: false
+    });
+
+    let carousel = payload.carousel || null;
+    if (includeCarousel && payload.copies) {
+      try {
+        carousel = await generateCarousel({
+          article,
+          client,
+          copies: payload.copies,
+          outputDir: packageDir,
+          designTemplate: resolvedTemplate,
+          colorTheme
+        });
+      } catch (err) {
+        console.warn(`[Aviso Carrossel Restyle] ${err.message}`);
+      }
+    }
+
+    payload.article = article;
+    payload.images = images;
+    if (carousel) payload.carousel = carousel;
+    fs.writeFileSync(payloadPath, JSON.stringify(payload, null, 2), 'utf8');
+
+    res.json({
+      success: true,
+      designTemplate: resolvedTemplate,
+      colorTheme,
+      images,
+      carousel,
+      timestamp: Date.now(),
+      message: `Design atualizado instantaneamente para "${resolvedTemplate}" (${colorTheme})!`
+    });
+  } catch (err) {
+    console.error(`[RESTYLE ERRO] Falha ao trocar design de ${req.params.packageId}:`, err.message);
     res.status(500).json({ error: err.message });
   }
 });
@@ -1744,6 +1857,8 @@ app.post('/api/generate', requireAuth, rateLimiter, async (req, res) => {
       topic,
       archetype,
       visualStyle,
+      designTemplate: designTemplate || 'auto',
+      colorTheme: colorTheme || 'brand',
       clientId: clientId || 'anaue-design',
       provider,
       model,
@@ -1789,6 +1904,8 @@ app.get('/api/generate/stream', requireAuth, rateLimiter, async (req, res) => {
     topic,
     archetype,
     visualStyle,
+    designTemplate,
+    colorTheme,
     clientId,
     provider,
     model,
@@ -1841,6 +1958,8 @@ app.get('/api/generate/stream', requireAuth, rateLimiter, async (req, res) => {
       topic,
       archetype,
       visualStyle,
+      designTemplate: designTemplate || 'auto',
+      colorTheme: colorTheme || 'brand',
       clientId: clientId || 'anaue-design',
       provider,
       model,

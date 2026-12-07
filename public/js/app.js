@@ -1412,6 +1412,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Inicializa listeners de upload e exclusão de vídeo e imagem de fundo
     setupVideoListeners();
     setupBgImageListeners();
+    setupDesignStudioListeners();
   }
 
   // ===========================================================================
@@ -1567,6 +1568,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const topic = elements.inputTopic?.value?.trim() || '';
     const archetype = elements.formArchetypeSelect?.value || 'dica';
     const visualStyle = elements.formVisualStyleSelect?.value || 'dark-cinematic';
+    const designTemplate = document.getElementById('form-design-template-select')?.value || 'auto';
+    const colorTheme = document.getElementById('form-color-theme-select')?.value || 'brand';
     const editorialAngle = elements.formEditorialAngleSelect?.value || 'equilibrado';
     const editorialDepth = elements.formEditorialDepthSelect?.value || 'especialista';
     const conversionGoal = elements.formConversionGoalSelect?.value || 'autoridade';
@@ -1602,6 +1605,8 @@ document.addEventListener('DOMContentLoaded', () => {
       topic,
       archetype,
       visualStyle,
+      designTemplate,
+      colorTheme,
       clientId,
       provider,
       model,
@@ -1696,6 +1701,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (data.packageId && elements.resultsStudio) {
       elements.resultsStudio.setAttribute('data-package-id', data.packageId);
     }
+    syncDesignStudioSelection(data.article);
 
     // Badges do Header
     elements.resClientTag.textContent = data.client?.brandName || data.client?.name || data.client || 'Cliente';
@@ -2278,6 +2284,110 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------------------
   // GESTÃO DE IMAGEM DE FUNDO (BACKGROUND DO PACOTE NO ESTÚDIO)
   // ---------------------------------------------------------------------------
+  // ---------------------------------------------------------------------------
+  // ESTÚDIO DE DESIGN: TROCA INSTANTÂNEA DE TEMPLATES & PALETAS (CUSTO ZERO IA)
+  // ---------------------------------------------------------------------------
+  let activeStudioTemplate = 'editorial-dark';
+  let activeStudioPalette = 'brand';
+
+  function syncDesignStudioSelection(article = {}) {
+    activeStudioTemplate = article?.designTemplate || 'editorial-dark';
+    activeStudioPalette = article?.colorTheme || 'brand';
+
+    document.querySelectorAll('#studio-design-templates-grid .design-tpl-card').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-template') === activeStudioTemplate);
+    });
+    document.querySelectorAll('#studio-palette-pills .palette-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-palette') === activeStudioPalette);
+    });
+  }
+
+  function setupDesignStudioListeners() {
+    const grid = document.getElementById('studio-design-templates-grid');
+    const paletteGroup = document.getElementById('studio-palette-pills');
+    const statusEl = document.getElementById('design-studio-status');
+
+    async function applyRestyle(templateId, paletteId) {
+      const packageId = state.currentPackage?.packageId || elements.resultsStudio?.getAttribute('data-package-id');
+      if (!packageId) {
+        showToast('Gere ou abra um pacote primeiro para trocar o design.', 'warning');
+        return;
+      }
+
+      activeStudioTemplate = templateId;
+      activeStudioPalette = paletteId;
+      syncDesignStudioSelection({ designTemplate: templateId, colorTheme: paletteId });
+
+      const allBtns = document.querySelectorAll('#studio-design-templates-grid .design-tpl-card, #studio-palette-pills .palette-pill');
+      allBtns.forEach(b => { b.disabled = true; });
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = '🎨 Aplicando novo design nos 4 formatos e no Carrossel PDF...';
+      }
+
+      try {
+        const res = await authFetch(`/api/packages/${packageId}/restyle`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            designTemplate: templateId,
+            colorTheme: paletteId,
+            includeCarousel: true
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Falha ao aplicar novo design.');
+
+        const ts = data.timestamp || Date.now();
+        if (state.currentPackage) {
+          if (!state.currentPackage.article) state.currentPackage.article = {};
+          state.currentPackage.article.designTemplate = data.designTemplate;
+          state.currentPackage.article.colorTheme = data.colorTheme;
+          if (data.images) state.currentPackage.images = data.images;
+          if (data.carousel) state.currentPackage.carousel = data.carousel;
+        }
+
+        renderMediaGallery(packageId, ts);
+        if (data.carousel) {
+          renderCarouselView(packageId, data.carousel);
+          // Força refresh visual nas imagens dos slides do carrossel com cache-buster
+          document.querySelectorAll('#carousel-slides-grid img').forEach(img => {
+            const cleanSrc = img.src.split('?')[0];
+            img.src = `${cleanSrc}?t=${ts}`;
+          });
+        }
+
+        showToast(`✨ ${data.message}`, 'success');
+      } catch (err) {
+        showToast(`✕ Erro ao trocar design: ${err.message}`, 'error');
+      } finally {
+        allBtns.forEach(b => { b.disabled = false; });
+        if (statusEl) {
+          statusEl.classList.add('hidden');
+          statusEl.textContent = '';
+        }
+      }
+    }
+
+    if (grid) {
+      grid.querySelectorAll('.design-tpl-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = btn.getAttribute('data-template');
+          if (tpl) applyRestyle(tpl, activeStudioPalette);
+        });
+      });
+    }
+
+    if (paletteGroup) {
+      paletteGroup.querySelectorAll('.palette-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pal = btn.getAttribute('data-palette');
+          if (pal) applyRestyle(activeStudioTemplate, pal);
+        });
+      });
+    }
+  }
+
   function setupBgImageListeners() {
     if (elements.btnUploadBgImage && elements.inputBgImageFile) {
       elements.btnUploadBgImage.addEventListener('click', () => {
