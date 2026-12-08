@@ -400,7 +400,20 @@ async function generateWithLlm(article, client, options = {}) {
       dataDriven: parsed.hooks?.dataDriven || '',
       storytelling: parsed.hooks?.storytelling || ''
     },
-    carousel: parsed.carousel || null,
+    carousel: (parsed.carousel && Array.isArray(parsed.carousel.slides))
+      ? {
+          title: String(parsed.carousel.title || article.title || '').replace(/\*\*/g, '').trim(),
+          subtitle: String(parsed.carousel.subtitle || article.description || '').replace(/\*\*/g, '').trim(),
+          slides: parsed.carousel.slides
+            .filter(s => s && typeof s === 'object')
+            .map((s, idx) => ({
+              headline: String(s.headline || s.title || s.heading || `Insight ${idx + 1}`).replace(/\*\*/g, '').trim(),
+              text: String(s.text || s.body || s.content || s.description || '').replace(/\*\*/g, '').trim()
+            }))
+            .filter(s => s.headline.length >= 4 && s.text.length >= 18),
+          cta: String(parsed.carousel.cta || '').replace(/\*\*/g, '').trim()
+        }
+      : null,
     twitter: {
       post: finalTwitterPost,
       thread: Array.isArray(parsed.twitter?.thread)

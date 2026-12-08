@@ -120,27 +120,27 @@ Estrutura exigida:
     "storytelling": "Gancho narrativo sobre um obstáculo prático superado (1 a 2 frases)..."
   },
   "carousel": {
-    "title": "Título conciso da capa (máx 50 caracteres)",
-    "subtitle": "Subtítulo de apoio da capa (máx 90 caracteres)",
+    "title": "Título magnético e completo da capa (40 a 68 caracteres, sem reticências e sem cortar ideia)",
+    "subtitle": "Subtítulo completo de apoio da capa em 1 frase fechada (60 a 110 caracteres)",
     "slides": [
       {
-        "headline": "Título do Insight 1",
-        "text": "Explicação prática e escaneável de 2 a 3 frases."
+        "headline": "Título completo do Insight 1 (20 a 52 caracteres, sem markdown)",
+        "text": "Explicação completa, prática e autocontida em 2 frases fechadas (120 a 220 caracteres, terminando com pontuação final)."
       },
       {
-        "headline": "Título do Insight 2",
-        "text": "Explicação prática e escaneável de 2 a 3 frases."
+        "headline": "Título completo do Insight 2 (20 a 52 caracteres, sem markdown)",
+        "text": "Explicação completa, prática e autocontida em 2 frases fechadas (120 a 220 caracteres, terminando com pontuação final)."
       },
       {
-        "headline": "Título do Insight 3",
-        "text": "Explicação prática e escaneável de 2 a 3 frases."
+        "headline": "Título completo do Insight 3 (20 a 52 caracteres, sem markdown)",
+        "text": "Explicação completa, prática e autocontida em 2 frases fechadas (120 a 220 caracteres, terminando com pontuação final)."
       },
       {
-        "headline": "Título do Insight 4",
-        "text": "Explicação prática e escaneável de 2 a 3 frases."
+        "headline": "Título completo do Insight 4 (20 a 52 caracteres, sem markdown)",
+        "text": "Explicação completa, prática e autocontida em 2 frases fechadas (120 a 220 caracteres, terminando com pontuação final)."
       }
     ],
-    "cta": "Salve este carrossel e siga a marca para mais estratégias diárias."
+    "cta": "Chamada para ação completa e engajadora em 1 frase (máx 110 caracteres)."
   },
   "twitter": {
     "post": "Texto contendo SOMENTE o ponto fundamental do artigo (sem título, máx 280 caracteres)...",

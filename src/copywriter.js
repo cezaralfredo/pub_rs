@@ -195,14 +195,42 @@ function generateAlgorithmicCopies(article, client) {
     storytelling: `Até pouco tempo atrás, esse desafio gerava perda de tempo e recursos. Mas ao analisar a estratégia por trás de "${article.title}", a resposta ficou evidente:`
   };
 
-  // Estrutura para Carrossel em Slides
+  // Estrutura para Carrossel em Slides (sem cortes no meio de palavras)
+  const trimWordSafe = (txt, max) => {
+    const clean = String(txt || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= max) return clean;
+    const cut = clean.slice(0, max);
+    const sp = cut.lastIndexOf(' ');
+    return (sp > 16 ? cut.slice(0, sp) : cut).replace(/[,;:\-—]+$/, '').trim();
+  };
+
+  const carouselSlides = points.slice(0, 4).map((p, idx) => {
+    const cleanPt = String(p || '').replace(/^[-*•\d.]+\s*/, '').trim();
+    if (cleanPt.includes(':')) {
+      const [h, ...rest] = cleanPt.split(':');
+      return {
+        headline: trimWordSafe(h, 62),
+        text: trimWordSafe(rest.join(':'), 250)
+      };
+    }
+    const sentences = cleanPt.split(/(?<=[.!?])\s+/).filter(Boolean);
+    if (sentences.length >= 2) {
+      return {
+        headline: trimWordSafe(sentences[0], 62),
+        text: trimWordSafe(sentences.slice(1).join(' '), 250)
+      };
+    }
+    const words = cleanPt.split(/\s+/);
+    return {
+      headline: trimWordSafe(words.slice(0, 5).join(' ') || `Insight ${idx + 1}`, 62),
+      text: trimWordSafe(cleanPt, 250)
+    };
+  });
+
   const carousel = {
-    title: article.title.length > 50 ? article.title.slice(0, 47) + '...' : article.title,
-    subtitle: leadSummary.length > 90 ? leadSummary.slice(0, 87) + '...' : leadSummary,
-    slides: points.slice(0, 4).map((p, idx) => ({
-      headline: p.split(':')[0].slice(0, 45),
-      text: p.includes(':') ? p.split(':').slice(1).join(':').trim() : p
-    })),
+    title: trimWordSafe(article.title, 84),
+    subtitle: trimWordSafe(leadSummary, 145),
+    slides: carouselSlides,
     cta: `Salve este carrossel e siga ${handle || brand} para mais estratégias práticas.`
   };
 

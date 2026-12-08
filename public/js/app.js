@@ -2436,8 +2436,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Falha ao regenerar imagem de fundo.');
 
-      renderMediaGallery(packageId, Date.now());
-      showToast('✨ Imagem de background regenerada com IA com sucesso!', 'success');
+      const ts = Date.now();
+      renderMediaGallery(packageId, ts);
+      if (data.carousel) {
+        if (state.currentPackage) state.currentPackage.carousel = data.carousel;
+        renderCarouselView(packageId, data.carousel);
+        document.querySelectorAll('#carousel-slides-grid img').forEach(img => {
+          img.src = `${img.src.split('?')[0]}?t=${ts}`;
+        });
+      }
+      showToast('✨ Imagem de background regenerada com IA (posts e carrossel atualizados)!', 'success');
     } catch (err) {
       showToast(`Erro ao regenerar: ${err.message}`, 'error');
     } finally {
@@ -2475,8 +2483,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Falha no upload da imagem.');
 
-      renderMediaGallery(packageId, Date.now());
-      showToast('📤 Nova imagem de fundo aplicada a todas as peças!', 'success');
+      const ts = Date.now();
+      renderMediaGallery(packageId, ts);
+      if (data.carousel) {
+        if (state.currentPackage) state.currentPackage.carousel = data.carousel;
+        renderCarouselView(packageId, data.carousel);
+        document.querySelectorAll('#carousel-slides-grid img').forEach(img => {
+          img.src = `${img.src.split('?')[0]}?t=${ts}`;
+        });
+      }
+      showToast('📤 Nova imagem de fundo aplicada aos posts e carrossel!', 'success');
     } catch (err) {
       showToast(`Erro no upload: ${err.message}`, 'error');
     } finally {

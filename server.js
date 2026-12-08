@@ -1654,6 +1654,7 @@ app.post('/api/packages/:packageId/restyle', requireAuth, rateLimiter, async (re
     const imagesDir = path.join(packageDir, 'images');
     const bgCandidates = [
       path.join(imagesDir, 'bg_source_original.jpg'),
+      path.join(imagesDir, 'custom_cover_original.jpg'),
       path.join(imagesDir, 'ai_cover_original.jpg'),
       path.join(imagesDir, 'custom_bg_upload.jpg'),
       path.join(imagesDir, 'linkedin_twitter_facebook_16x9.jpg')
@@ -1754,7 +1755,10 @@ app.post('/api/packages/:packageId/upload-image', requireAuth, express.raw({ typ
     const images = await processSocialImages(customImgPath, packageDir, {
       client,
       title: article.title,
-      article
+      article,
+      forceSaveCleanBg: true,
+      designTemplate: article.designTemplate || 'editorial-dark',
+      colorTheme: article.colorTheme || 'brand'
     });
 
     let carousel = null;
@@ -1764,7 +1768,10 @@ app.post('/api/packages/:packageId/upload-image', requireAuth, express.raw({ typ
           article,
           client,
           copies: payload.copies,
-          outputDir: packageDir
+          outputDir: packageDir,
+          designTemplate: article.designTemplate || 'editorial-dark',
+          colorTheme: article.colorTheme || 'brand',
+          backgroundImage: customImgPath
         });
       } catch (err) {
         console.warn(`[Aviso Carrossel] Falha ao atualizar carrossel: ${err.message}`);
