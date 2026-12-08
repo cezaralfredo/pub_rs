@@ -1252,8 +1252,8 @@ app.get('/api/packages', requireAuth, (req, res) => {
   res.json(packages);
 });
 
-// Obter detalhes de um pacote salvo
-app.get('/api/packages/:packageId', requireAuth, (req, res) => {
+// Obter detalhes de um pacote salvo (com auto-upgrade transparente de carrosséis legados)
+app.get('/api/packages/:packageId', requireAuth, async (req, res) => {
   try {
     const safePackageId = sanitizeIdentifier(req.params.packageId);
     const outputBase = path.join(__dirname, 'output');
@@ -1274,6 +1274,34 @@ app.get('/api/packages/:packageId', requireAuth, (req, res) => {
     }
     if (fs.existsSync(reportPath)) {
       reportMd = fs.readFileSync(reportPath, 'utf8');
+    }
+
+    // Auto-upgrade único para pacotes legados cujo carrossel ainda não passou pela revisão + foto de fundo
+    if (payload && payload.copies && (!payload.carousel?.audit?.verified || !payload.carousel?.hasPhotoBg)) {
+      try {
+        const { loadClientConfig } = require('./src/pipeline');
+        const { generateCarousel } = require('./src/carouselGenerator');
+        const clientId = typeof payload.client === 'object' ? (payload.client?.id || 'anaue-design') : (payload.client || 'anaue-design');
+        const client = loadClientConfig(clientId);
+        const article = payload.article || { title: safePackageId, slug: safePackageId };
+
+        console.log(`🔄 [CARROSSEL AUTO-UPGRADE] Atualizando carrossel legado do pacote ${safePackageId} com foto de fundo e revisão de conteúdo...`);
+        const upgradedCarousel = await generateCarousel({
+          article,
+          client,
+          copies: payload.copies,
+          outputDir: packageDir,
+          designTemplate: article.designTemplate || 'editorial-dark',
+          colorTheme: article.colorTheme || 'brand'
+        });
+
+        payload.carousel = upgradedCarousel;
+        const tmpPayload = `${payloadPath}.tmp.${Date.now()}`;
+        fs.writeFileSync(tmpPayload, JSON.stringify(payload, null, 2), 'utf8');
+        fs.renameSync(tmpPayload, payloadPath);
+      } catch (upgErr) {
+        console.warn(`⚠️ [CARROSSEL AUTO-UPGRADE] Aviso ao atualizar ${safePackageId}: ${upgErr.message}`);
+      }
     }
 
     // Listar mídias disponíveis

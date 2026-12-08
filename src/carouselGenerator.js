@@ -409,9 +409,15 @@ async function resolveCarouselBackgrounds(outputDir, explicitBackground = null, 
   }
 
   try {
-    // Capa: foto cheia nítida e cinematográfica (leve ajuste para alto contraste do texto)
-    const coverBg = await sharp(rawBuffer)
-      .resize(1080, 1350, { fit: 'cover', position: 'center' })
+    const isCompositeFallback = sourceName === 'linkedin_twitter_facebook_16x9.jpg';
+
+    // Capa: foto cheia nítida (se limpa) ou com blur suave (se fallback legado com texto)
+    let coverPipeline = sharp(rawBuffer)
+      .resize(1080, 1350, { fit: 'cover', position: 'center' });
+    if (isCompositeFallback) {
+      coverPipeline = coverPipeline.blur(12);
+    }
+    const coverBg = await coverPipeline
       .modulate({
         brightness: isLight ? 1.05 : 0.72,
         saturation: isLight ? 0.55 : 0.92

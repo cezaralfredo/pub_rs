@@ -1969,10 +1969,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function renderCarouselView(packageId, carouselData) {
+  function renderCarouselView(packageId, carouselData, timestamp = Date.now()) {
     if (!packageId) return;
 
-    const pdfUrl = `/api/media/${packageId}/carousel_linkedin.pdf`;
+    const q = timestamp ? `?t=${timestamp}` : '';
+    const pdfUrl = `/api/media/${packageId}/carousel_linkedin.pdf${q}`;
     if (elements.btnOpenPdf) elements.btnOpenPdf.href = pdfUrl;
     if (elements.btnDlCarouselPdf) elements.btnDlCarouselPdf.href = pdfUrl;
 
@@ -1991,13 +1992,14 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.carouselTitleDisplay.textContent = carouselData.title || 'Carrossel Estruturado em Slides';
     }
     if (elements.carouselSlidesBadge) {
-      elements.carouselSlidesBadge.textContent = `${carouselData.slidesCount || carouselData.slides.length} Slides`;
+      const verifiedTag = carouselData.audit?.verified ? ' • ✓ Revisado' : '';
+      elements.carouselSlidesBadge.textContent = `${carouselData.slidesCount || carouselData.slides.length} Slides${verifiedTag}`;
     }
 
     if (elements.carouselSlidesGrid) {
       elements.carouselSlidesGrid.innerHTML = carouselData.slides.map(s => {
-        const jpgUrl = `/api/media/${packageId}/carousel/${s.jpg}`;
-        const webpUrl = `/api/media/${packageId}/carousel/${s.webp}`;
+        const jpgUrl = `/api/media/${packageId}/carousel/${s.jpg}${q}`;
+        const webpUrl = `/api/media/${packageId}/carousel/${s.webp}${q}`;
         const typeLabel = s.type === 'cover' ? 'Capa / Gancho' : (s.type === 'cta' ? 'Fechamento & CTA' : `Slide #${String(s.index).padStart(2, '0')}`);
 
         return `
@@ -2384,6 +2386,13 @@ document.addEventListener('DOMContentLoaded', () => {
           const pal = btn.getAttribute('data-palette');
           if (pal) applyRestyle(activeStudioTemplate, pal);
         });
+      });
+    }
+
+    const btnRerenderCarousel = document.getElementById('btn-rerender-carousel');
+    if (btnRerenderCarousel) {
+      btnRerenderCarousel.addEventListener('click', () => {
+        applyRestyle(activeStudioTemplate, activeStudioPalette);
       });
     }
   }
