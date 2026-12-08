@@ -368,6 +368,7 @@ function extractCarouselSlidesData(article = {}, client = {}, copies = {}) {
     cta,
     audit: {
       verified: true,
+      version: 2,
       contentSlidesCount: finalSlides.length,
       repairedCount
     }
@@ -411,27 +412,27 @@ async function resolveCarouselBackgrounds(outputDir, explicitBackground = null, 
   try {
     const isCompositeFallback = sourceName === 'linkedin_twitter_facebook_16x9.jpg';
 
-    // Capa: foto cheia nítida (se limpa) ou com blur suave (se fallback legado com texto)
+    // Capa: foto cheia vibrante e bem evidente (blur suave apenas se fallback legado com texto)
     let coverPipeline = sharp(rawBuffer)
       .resize(1080, 1350, { fit: 'cover', position: 'center' });
     if (isCompositeFallback) {
-      coverPipeline = coverPipeline.blur(12);
+      coverPipeline = coverPipeline.blur(10);
     }
     const coverBg = await coverPipeline
       .modulate({
-        brightness: isLight ? 1.05 : 0.72,
-        saturation: isLight ? 0.55 : 0.92
+        brightness: isLight ? 1.04 : 0.94,
+        saturation: isLight ? 0.72 : 1.06
       })
       .png()
       .toBuffer();
 
-    // Slides internos e CTA: foto atmosférica suavemente desfocada para leitura impecável
+    // Slides internos e CTA: foto evidente com desfoque editorial leve para profundidade e contraste
     const slideBg = await sharp(rawBuffer)
       .resize(1080, 1350, { fit: 'cover', position: 'center' })
-      .blur(16)
+      .blur(isCompositeFallback ? 12 : 7)
       .modulate({
-        brightness: isLight ? 1.12 : 0.48,
-        saturation: isLight ? 0.45 : 0.85
+        brightness: isLight ? 1.06 : 0.80,
+        saturation: isLight ? 0.65 : 1.02
       })
       .png()
       .toBuffer();
@@ -471,7 +472,7 @@ function renderSlideSvg({
   const textMain = theme.textPrimary;
   const textSub = theme.textSecondary;
   const cardFill = hasPhotoBg
-    ? (theme.isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(9, 14, 28, 0.82)')
+    ? (theme.isLight ? 'rgba(255, 255, 255, 0.82)' : 'rgba(9, 14, 28, 0.68)')
     : theme.cardBg;
   const cardStroke = theme.cardBorder;
   const titleFont = theme.titleFont;
@@ -486,21 +487,21 @@ function renderSlideSvg({
   const cleanBrand = escapeXml(brandName).toUpperCase();
   const cleanHandle = escapeXml(brandHandle);
 
-  // Scrim sobre foto (quando hasPhotoBg = true) vs gradiente sólido (fallback)
+  // Scrim sobre foto (equilibrado para deixar o background bem evidente sem perder leitura)
   const coverBackdrop = hasPhotoBg
     ? `
       <defs>
         <linearGradient id="coverScrim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${theme.bg1}" stop-opacity="${theme.isLight ? '0.78' : '0.52'}" />
-          <stop offset="42%" stop-color="${theme.bg2}" stop-opacity="${theme.isLight ? '0.76' : '0.56'}" />
-          <stop offset="100%" stop-color="${theme.bg1}" stop-opacity="${theme.isLight ? '0.94' : '0.92'}" />
+          <stop offset="0%" stop-color="${theme.bg1}" stop-opacity="${theme.isLight ? '0.52' : '0.26'}" />
+          <stop offset="45%" stop-color="${theme.bg2}" stop-opacity="${theme.isLight ? '0.56' : '0.34'}" />
+          <stop offset="100%" stop-color="${theme.bg1}" stop-opacity="${theme.isLight ? '0.82' : '0.72'}" />
         </linearGradient>
         <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="${color1}" />
           <stop offset="100%" stop-color="${color2}" />
         </linearGradient>
         <filter id="txtShadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="3" stdDeviation="8" flood-color="#000000" flood-opacity="${theme.isLight ? '0.08' : '0.65'}" />
+          <feDropShadow dx="0" dy="3" stdDeviation="9" flood-color="#000000" flood-opacity="${theme.isLight ? '0.10' : '0.78'}" />
         </filter>
       </defs>
       <rect width="100%" height="100%" fill="url(#coverScrim)" />
@@ -527,14 +528,17 @@ function renderSlideSvg({
     ? `
       <defs>
         <linearGradient id="innerScrim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${theme.bg1}" stop-opacity="${theme.isLight ? '0.86' : '0.70'}" />
-          <stop offset="50%" stop-color="${theme.bg2}" stop-opacity="${theme.isLight ? '0.84' : '0.66'}" />
-          <stop offset="100%" stop-color="${theme.bg1}" stop-opacity="${theme.isLight ? '0.92' : '0.84'}" />
+          <stop offset="0%" stop-color="${theme.bg1}" stop-opacity="${theme.isLight ? '0.60' : '0.38'}" />
+          <stop offset="50%" stop-color="${theme.bg2}" stop-opacity="${theme.isLight ? '0.56' : '0.34'}" />
+          <stop offset="100%" stop-color="${theme.bg1}" stop-opacity="${theme.isLight ? '0.74' : '0.58'}" />
         </linearGradient>
         <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="${color1}" />
           <stop offset="100%" stop-color="${color2}" />
         </linearGradient>
+        <filter id="innerTxtShadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="3" stdDeviation="8" flood-color="#000000" flood-opacity="${theme.isLight ? '0.08' : '0.75'}" />
+        </filter>
       </defs>
       <rect width="100%" height="100%" fill="url(#innerScrim)" />
     `
@@ -799,7 +803,7 @@ function renderSlideSvg({
     </g>
 
     <!-- Headline Completa do Ponto Chave -->
-    <text x="90" y="${headStartY}" font-family="${titleFont}" font-size="${headFontSize}" font-weight="800" fill="${textMain}" letter-spacing="-0.5">
+    <text x="90" y="${headStartY}" font-family="${titleFont}" font-size="${headFontSize}" font-weight="800" fill="${textMain}" letter-spacing="-0.5"${hasPhotoBg ? ' filter="url(#innerTxtShadow)"' : ''}>
       ${headSpans}
     </text>
 

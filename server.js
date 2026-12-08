@@ -1276,8 +1276,8 @@ app.get('/api/packages/:packageId', requireAuth, async (req, res) => {
       reportMd = fs.readFileSync(reportPath, 'utf8');
     }
 
-    // Auto-upgrade único para pacotes legados cujo carrossel ainda não passou pela revisão + foto de fundo
-    if (payload && payload.copies && (!payload.carousel?.audit?.verified || !payload.carousel?.hasPhotoBg)) {
+    // Auto-upgrade único para pacotes legados cujo carrossel ainda não está na v2 (foto evidente + revisão completa)
+    if (payload && payload.copies && (!payload.carousel?.audit?.verified || (payload.carousel?.audit?.version || 1) < 2 || !payload.carousel?.hasPhotoBg)) {
       try {
         const { loadClientConfig } = require('./src/pipeline');
         const { generateCarousel } = require('./src/carouselGenerator');
