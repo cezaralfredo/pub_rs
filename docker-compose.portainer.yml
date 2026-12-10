@@ -14,6 +14,8 @@ services:
       - NODE_ENV=production
       - BASE_URL=https://social360.anauedesign.com.br
       - APP_DOMAIN=social360.anauedesign.com.br
+      - VIDEO360_URL=${VIDEO360_URL:-http://video360_studio:3002}
+      - VIDEO360_PUBLIC_URL=${VIDEO360_PUBLIC_URL:-https://video360.anauedesign.com.br}
     volumes:
       - pub_rs_data:/app/data
       - pub_rs_clients:/app/config/clients

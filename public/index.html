@@ -842,6 +842,26 @@
               ✨ O motor de IA lerá os pontos do artigo, montará um roteiro de Reels em 5 cenas com legendas dinâmicas, gravará a locução sincronizada e renderizará o vídeo final em formato vertical (9:16).
             </div>
 
+            <!-- Ponte para Video360 Studio (Agente Diretor Multi-Formato) -->
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(56, 189, 248, 0.2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+              <div>
+                <div style="font-size: 13px; font-weight: 700; color: #38bdf8;">🎬 Video360 Studio (Agente Diretor Multi-Formato)</div>
+                <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Envia este pacote para o estúdio dedicado com Chat Diretor IA e renderização simultânea em 9:16, 16:9, 4:5 e 1:1.</div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <select id="select-video360-style" class="field-input" style="padding: 8px 10px; border-radius: 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; font-size: 12px;">
+                  <option value="hormozi-bold" selected>🔥 Hormozi Impact</option>
+                  <option value="editorial-clean">🌑 Editorial Dark</option>
+                  <option value="news-alert">🚨 Breaking News</option>
+                  <option value="luxury-gold">👑 Editorial Luxo</option>
+                  <option value="viral-hook">⚡ Gancho Viral</option>
+                </select>
+                <button id="btn-send-video360" type="button" class="btn-secondary" style="padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; border-color: rgba(99, 102, 241, 0.55); color: #a5b4fc;">
+                  🎬 Enviar para Video360 AI
+                </button>
+              </div>
+            </div>
+
             <!-- Spinner de Geração com Etapas -->
             <div id="video-ai-spinner" style="display: none; margin-top: 18px; text-align: center; padding: 18px; border-radius: 10px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.3);">
               <div class="spinner" style="margin: 0 auto 12px; width: 34px; height: 34px; border-width: 3px;"></div>
@@ -2106,6 +2126,6 @@
   <div id="toast-container" class="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/app.js?v=3.5.2"></script>
+  <script src="js/app.js?v=3.6.0"></script>
 </body>
 </html>

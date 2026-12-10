@@ -1511,6 +1511,119 @@ app.delete('/api/packages/:packageId/video', requireAuth, (req, res) => {
   }
 });
 
+// Ponte Social360 -> Video360 Studio (envia artigo/pauta para o Agente Diretor de Vídeo IA)
+app.post('/api/packages/:packageId/send-to-video360', requireAuth, rateLimiter, async (req, res) => {
+  try {
+    const video360Url = (process.env.VIDEO360_URL || 'http://video360_studio:3002').replace(/\/+$/, '');
+    const video360PublicUrl = (process.env.VIDEO360_PUBLIC_URL || 'https://video360.anauedesign.com.br').replace(/\/+$/, '');
+
+    const safePackageId = sanitizeIdentifier(req.params.packageId);
+    const outputBase = path.join(__dirname, 'output');
+    const packageDir = safePathResolve(outputBase, safePackageId);
+    const payloadPath = path.join(packageDir, 'payload.json');
+
+    if (!fs.existsSync(payloadPath)) {
+      return res.status(404).json({ ok: false, error: 'Pacote não encontrado.' });
+    }
+
+    const payload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+    const clientId = typeof payload.client === 'object' ? (payload.client?.id || 'anaue-design') : (payload.client || 'anaue-design');
+    const client = loadClientConfig(clientId);
+    const article = payload.article || { title: safePackageId };
+    const { formats = ['9:16', '16:9'], captionStyle = 'hormozi-bold', instruction = '', autoRender = true } = req.body || {};
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (process.env.VIDEO360_API_KEY) headers['X-API-Key'] = process.env.VIDEO360_API_KEY;
+
+    const internalBaseUrl = `http://pub_rs:${PORT}`;
+    const sourceImageUrl = `${internalBaseUrl}/api/media/${safePackageId}/bg_source_original.jpg`;
+    const webhookUrl = `${internalBaseUrl}/api/packages/${safePackageId}/video360-webhook`;
+
+    const vRes = await fetch(`${video360Url}/api/projects/direct`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        title: article.title,
+        description: article.description,
+        instruction,
+        article,
+        brandName: client.brandName || client.name,
+        brandHandle: client.brandHandle || '',
+        brandColors: client.visualIdentity?.preferredColors || ['#0052FF', '#0A0E17', '#00D2FF'],
+        formats,
+        captionStyle,
+        autoRender,
+        sourceImageUrl,
+        webhookUrl,
+        social360PackageId: safePackageId,
+        clientId: client.id
+      })
+    });
+
+    const vData = await vRes.json().catch(() => null);
+    if (!vRes.ok) {
+      return res.status(vRes.status).json({ ok: false, error: vData?.error || `Video360 retornou HTTP ${vRes.status}` });
+    }
+
+    res.json({ ok: true, video360Project: vData.project, studioUrl: video360PublicUrl });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+// Webhook de retorno do Video360 Studio -> anexa o MP4 renderizado ao pacote do Social360
+app.post('/api/packages/:packageId/video360-webhook', async (req, res) => {
+  try {
+    const expectedKey = (process.env.VIDEO360_API_KEY || '').trim();
+    if (expectedKey) {
+      const providedKey = (req.headers['x-video360-key'] || req.headers['x-api-key'] || '').trim();
+      if (providedKey !== expectedKey) {
+        return res.status(401).json({ error: 'Chave de webhook Video360 inválida.' });
+      }
+    }
+
+    const safePackageId = sanitizeIdentifier(req.params.packageId);
+    const outputBase = path.join(__dirname, 'output');
+    const packageDir = safePathResolve(outputBase, safePackageId);
+    const payloadPath = path.join(packageDir, 'payload.json');
+
+    if (!fs.existsSync(payloadPath)) {
+      return res.status(404).json({ error: 'Pacote não encontrado.' });
+    }
+
+    const { primaryVideoUrl, outputs = [], projectId } = req.body || {};
+    if (!primaryVideoUrl || !primaryVideoUrl.startsWith('http')) {
+      return res.status(400).json({ error: 'primaryVideoUrl ausente no webhook.' });
+    }
+
+    const dlRes = await fetch(primaryVideoUrl);
+    if (!dlRes.ok) throw new Error(`Falha ao baixar MP4 do Video360 (HTTP ${dlRes.status})`);
+    const videoBuf = Buffer.from(await dlRes.arrayBuffer());
+
+    const imagesDir = path.join(packageDir, 'images');
+    fs.mkdirSync(imagesDir, { recursive: true });
+    const destPath = path.join(imagesDir, 'video_post.mp4');
+    fs.writeFileSync(destPath, videoBuf);
+
+    const payload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+    payload.video = {
+      filename: 'video_post.mp4',
+      size: videoBuf.length,
+      url: `/api/media/${safePackageId}/video_post.mp4`,
+      source: 'video360-studio',
+      video360ProjectId: projectId || null,
+      multiFormatOutputs: outputs,
+      attachedAt: new Date().toISOString()
+    };
+    fs.writeFileSync(payloadPath, JSON.stringify(payload, null, 2), 'utf8');
+
+    console.log(`🎬 [VIDEO360 WEBHOOK] Vídeo MP4 (${(videoBuf.length / (1024 * 1024)).toFixed(2)} MB) anexado ao pacote ${safePackageId}!`);
+    res.json({ ok: true, packageId: safePackageId, video: payload.video });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // Gerar vídeo com locução IA e legendas dinâmicas para o pacote (Opção C)
 app.post('/api/packages/:packageId/generate-video', requireAuth, rateLimiter, async (req, res) => {
   try {

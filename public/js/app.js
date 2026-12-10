@@ -2172,6 +2172,42 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
     }
+
+    const btnSendVideo360 = document.getElementById('btn-send-video360');
+    if (btnSendVideo360) {
+      btnSendVideo360.addEventListener('click', async () => {
+        const packageId = state.currentPackage?.packageId || elements.resultsStudio?.getAttribute('data-package-id');
+        if (!packageId) {
+          showToast('Gere ou abra um pacote primeiro para enviar ao Video360 Studio.', 'warning');
+          return;
+        }
+        const captionStyle = document.getElementById('select-video360-style')?.value || 'hormozi-bold';
+        const orig = btnSendVideo360.textContent;
+        btnSendVideo360.disabled = true;
+        btnSendVideo360.textContent = '🎬 Enviando ao Diretor IA...';
+        try {
+          const res = await authFetch(`/api/packages/${encodeURIComponent(packageId)}/send-to-video360`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              formats: ['9:16', '16:9'],
+              captionStyle,
+              autoRender: true
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Falha ao enviar para Video360 Studio.');
+          }
+          showToast('🎬 Pacote enviado ao Video360 Studio! O Agente Diretor já iniciou a renderização (9:16 + 16:9) e devolverá o MP4 automaticamente para este pacote.', 'success');
+        } catch (err) {
+          showToast(`✕ ${err.message}`, 'error');
+        } finally {
+          btnSendVideo360.disabled = false;
+          btnSendVideo360.textContent = orig;
+        }
+      });
+    }
   }
 
   async function handleVideoUpload(file) {
