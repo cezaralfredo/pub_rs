@@ -1624,6 +1624,205 @@ app.post('/api/packages/:packageId/video360-webhook', async (req, res) => {
   }
 });
 
+// Rota interna segura (rede Docker) para o Video360 listar apenas nome/handle/cores das marcas (sem credenciais)
+app.get('/api/internal/brand-clients', (req, res) => {
+  const host = (req.get('host') || '').toLowerCase();
+  const isInternal = !req.headers['x-forwarded-host'] && (host.startsWith('pub_rs') || host.startsWith('localhost') || host.startsWith('127.0.0.1'));
+  const expectedKey = (process.env.VIDEO360_API_KEY || '').trim();
+  const providedKey = (req.headers['x-video360-key'] || req.headers['x-api-key'] || '').trim();
+  if (!isInternal && (!expectedKey || providedKey !== expectedKey)) {
+    return res.status(401).json({ ok: false, error: 'Acesso restrito à rede interna.' });
+  }
+
+  const clientsDir = path.join(__dirname, 'config', 'clients');
+  if (!fs.existsSync(clientsDir)) return res.json({ ok: true, clients: [] });
+  const files = fs.readdirSync(clientsDir).filter(f => f.endsWith('.json'));
+  const clients = files.map(file => {
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(clientsDir, file), 'utf8'));
+      const id = file.replace('.json', '');
+      return {
+        id,
+        name: raw.name || raw.brandName || id,
+        handle: raw.instagramHandle || raw.handle || (raw.social?.instagram ? `@${String(raw.social.instagram).replace(/^@/, '')}` : ''),
+        colors: [
+          raw.visualIdentity?.primaryColor || raw.primaryColor || '#0052FF',
+          raw.visualIdentity?.secondaryColor || '#0A0E17',
+          raw.visualIdentity?.accentColor || raw.accentColor || '#00D2FF'
+        ]
+      };
+    } catch { return null; }
+  }).filter(Boolean);
+  res.json({ ok: true, clients });
+});
+
+// Webhook genérico do Video360 Studio -> anexa a um pacote existente OU cria um novo pacote de vídeo pronto no Social360
+app.post('/api/video360/webhook', async (req, res) => {
+  try {
+    const expectedKey = (process.env.VIDEO360_API_KEY || '').trim();
+    if (expectedKey) {
+      const providedKey = (req.headers['x-video360-key'] || req.headers['x-api-key'] || '').trim();
+      if (providedKey !== expectedKey) {
+        return res.status(401).json({ ok: false, error: 'Chave de webhook Video360 inválida.' });
+      }
+    }
+
+    const {
+      projectId,
+      social360PackageId,
+      clientId: incomingClientId,
+      title = 'Vídeo Video360 Studio',
+      primaryVideoUrl,
+      internalVideoUrl,
+      internalThumbUrl,
+      outputs = [],
+      blueprint = null
+    } = req.body || {};
+
+    const dlCandidates = [internalVideoUrl, primaryVideoUrl].filter(u => u && String(u).startsWith('http'));
+    if (dlCandidates.length === 0) {
+      return res.status(400).json({ ok: false, error: 'URL do vídeo MP4 ausente no webhook.' });
+    }
+
+    let videoBuf = null;
+    let lastErr = '';
+    for (const u of dlCandidates) {
+      try {
+        const r = await fetch(u);
+        if (r.ok) {
+          videoBuf = Buffer.from(await r.arrayBuffer());
+          break;
+        }
+        lastErr = `HTTP ${r.status} em ${u}`;
+      } catch (e) {
+        lastErr = e.message;
+      }
+    }
+    if (!videoBuf || videoBuf.length < 1000) {
+      throw new Error(`Falha ao baixar MP4 do Video360 (${lastErr})`);
+    }
+
+    const outputBase = path.join(__dirname, 'output');
+    fs.mkdirSync(outputBase, { recursive: true });
+
+    // 1. Se veio vinculado a um pacote existente do Social360, anexa direto nele
+    if (social360PackageId) {
+      const safePkg = sanitizeIdentifier(social360PackageId);
+      const pkgDir = safePathResolve(outputBase, safePkg);
+      const payloadPath = path.join(pkgDir, 'payload.json');
+      if (fs.existsSync(payloadPath)) {
+        const imagesDir = path.join(pkgDir, 'images');
+        fs.mkdirSync(imagesDir, { recursive: true });
+        fs.writeFileSync(path.join(imagesDir, 'video_post.mp4'), videoBuf);
+        const payload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+        payload.video = {
+          filename: 'video_post.mp4',
+          size: videoBuf.length,
+          url: `/api/media/${safePkg}/video_post.mp4`,
+          source: 'video360-studio',
+          video360ProjectId: projectId || null,
+          multiFormatOutputs: outputs,
+          attachedAt: new Date().toISOString()
+        };
+        fs.writeFileSync(payloadPath, JSON.stringify(payload, null, 2), 'utf8');
+        console.log(`🎬 [VIDEO360 WEBHOOK] Vídeo anexado ao pacote existente ${safePkg}!`);
+        return res.json({ ok: true, packageId: safePkg, attached: true, message: `Vídeo anexado ao pacote ${safePkg} no Social360!` });
+      }
+    }
+
+    // 2. Caso contrário, cria um novo pacote completo de vídeo no Histórico/Publicador do Social360
+    const clientsDir = path.join(__dirname, 'config', 'clients');
+    let resolvedClientId = incomingClientId || '';
+    let resolvedClientName = blueprint?.brand?.name || 'Anauê Design';
+    if (!resolvedClientId && fs.existsSync(clientsDir)) {
+      const files = fs.readdirSync(clientsDir).filter(f => f.endsWith('.json'));
+      const brandLower = String(resolvedClientName).toLowerCase();
+      for (const f of files) {
+        try {
+          const c = JSON.parse(fs.readFileSync(path.join(clientsDir, f), 'utf8'));
+          const cid = f.replace('.json', '');
+          if (String(c.name || '').toLowerCase() === brandLower || cid.toLowerCase() === brandLower) {
+            resolvedClientId = cid;
+            resolvedClientName = c.name || resolvedClientName;
+            break;
+          }
+        } catch {}
+      }
+      if (!resolvedClientId && files.length > 0) {
+        resolvedClientId = files[0].replace('.json', '');
+      }
+    }
+
+    const slug = String(title || 'video').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'video';
+    const newPackageId = `v360_${Date.now()}_${slug}`;
+    const pkgDir = path.join(outputBase, newPackageId);
+    const imagesDir = path.join(pkgDir, 'images');
+    fs.mkdirSync(imagesDir, { recursive: true });
+    fs.writeFileSync(path.join(imagesDir, 'video_post.mp4'), videoBuf);
+
+    // Baixa thumbnail como cover.jpg se disponível
+    let coverRelUrl = null;
+    const thumbCandidates = [internalThumbUrl, outputs?.[0]?.absoluteThumbUrl].filter(u => u && String(u).startsWith('http'));
+    for (const tu of thumbCandidates) {
+      try {
+        const tr = await fetch(tu);
+        if (tr.ok) {
+          const tb = Buffer.from(await tr.arrayBuffer());
+          if (tb.length > 500) {
+            fs.writeFileSync(path.join(imagesDir, 'cover.jpg'), tb);
+            coverRelUrl = `/api/media/${newPackageId}/cover.jpg`;
+            break;
+          }
+        }
+      } catch {}
+    }
+
+    const narrationCaption = Array.isArray(blueprint?.scenes)
+      ? blueprint.scenes.map(s => s.narration).filter(Boolean).join('\n\n')
+      : title;
+    const handle = blueprint?.brand?.handle || '';
+    const fullCaption = `${title}\n\n${narrationCaption}${handle ? `\n\nSiga ${handle}` : ''}`;
+
+    const newPayload = {
+      id: newPackageId,
+      clientId: resolvedClientId || 'anaue-design',
+      clientName: resolvedClientName,
+      createdAt: new Date().toISOString(),
+      source: 'video360-studio',
+      article: {
+        title,
+        description: narrationCaption.slice(0, 260),
+        content: fullCaption
+      },
+      instagram: { caption: fullCaption, hashtags: ['#video', '#marketingdigital', '#ia'] },
+      linkedin: { text: fullCaption },
+      x: { thread: [title, narrationCaption.slice(0, 250)] },
+      threads: { text: fullCaption.slice(0, 480) },
+      coverImage: coverRelUrl,
+      video: {
+        filename: 'video_post.mp4',
+        size: videoBuf.length,
+        url: `/api/media/${newPackageId}/video_post.mp4`,
+        source: 'video360-studio',
+        video360ProjectId: projectId || null,
+        multiFormatOutputs: outputs,
+        attachedAt: new Date().toISOString()
+      }
+    };
+
+    fs.writeFileSync(path.join(pkgDir, 'payload.json'), JSON.stringify(newPayload, null, 2), 'utf8');
+    console.log(`🎬 [VIDEO360 WEBHOOK] Novo pacote ${newPackageId} criado no Social360 (${(videoBuf.length / (1024 * 1024)).toFixed(2)} MB)!`);
+    res.status(201).json({
+      ok: true,
+      packageId: newPackageId,
+      created: true,
+      message: `🚀 Vídeo salvo como novo pacote "${title}" no Histórico do Social360!`
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // Gerar vídeo com locução IA e legendas dinâmicas para o pacote (Opção C)
 app.post('/api/packages/:packageId/generate-video', requireAuth, rateLimiter, async (req, res) => {
   try {
