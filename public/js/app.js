@@ -2192,6 +2192,8 @@ document.addEventListener('DOMContentLoaded', () => {
             body: JSON.stringify({
               formats: ['9:16', '16:9'],
               captionStyle,
+              quality: 'hd720',
+              autoHeal: true,
               autoRender: true
             })
           });
@@ -2199,7 +2201,10 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!res.ok || !data.ok) {
             throw new Error(data.error || 'Falha ao enviar para Video360 Studio.');
           }
-          showToast('🎬 Pacote enviado ao Video360 Studio! O Agente Diretor já iniciou a renderização (9:16 + 16:9) e devolverá o MP4 automaticamente para este pacote.', 'success');
+          showToast('🎬 Enviado ao Video360 Studio! Render 720p + Piloto Automático QA iniciado — abrindo o Estúdio...', 'success');
+          if (data.projectUrl) {
+            window.open(data.projectUrl, '_blank', 'noopener');
+          }
         } catch (err) {
           showToast(`✕ ${err.message}`, 'error');
         } finally {

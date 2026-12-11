@@ -1530,42 +1530,63 @@ app.post('/api/packages/:packageId/send-to-video360', requireAuth, rateLimiter, 
     const clientId = typeof payload.client === 'object' ? (payload.client?.id || 'anaue-design') : (payload.client || 'anaue-design');
     const client = loadClientConfig(clientId);
     const article = payload.article || { title: safePackageId };
-    const { formats = ['9:16', '16:9'], captionStyle = 'hormozi-bold', instruction = '', autoRender = true } = req.body || {};
+    const {
+      formats = ['9:16', '16:9'],
+      captionStyle = 'hormozi-bold',
+      instruction = '',
+      autoRender = true,
+      quality = 'hd720',
+      autoHeal = true
+    } = req.body || {};
 
     const headers = { 'Content-Type': 'application/json' };
     if (process.env.VIDEO360_API_KEY) headers['X-API-Key'] = process.env.VIDEO360_API_KEY;
 
-    const internalBaseUrl = `http://pub_rs:${PORT}`;
-    const sourceImageUrl = `${internalBaseUrl}/api/media/${safePackageId}/bg_source_original.jpg`;
-    const webhookUrl = `${internalBaseUrl}/api/packages/${safePackageId}/video360-webhook`;
+    const publicBaseUrl = (process.env.PUBLIC_URL || process.env.BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+    const sourceImageUrl = `${publicBaseUrl}/api/media/${safePackageId}/bg_source_original.jpg`;
+    const webhookUrl = `${publicBaseUrl}/api/packages/${safePackageId}/video360-webhook`;
 
-    const vRes = await fetch(`${video360Url}/api/projects/direct`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        title: article.title,
-        description: article.description,
-        instruction,
-        article,
-        brandName: client.brandName || client.name,
-        brandHandle: client.brandHandle || '',
-        brandColors: client.visualIdentity?.preferredColors || ['#0052FF', '#0A0E17', '#00D2FF'],
-        formats,
-        captionStyle,
-        autoRender,
-        sourceImageUrl,
-        webhookUrl,
-        social360PackageId: safePackageId,
-        clientId: client.id
-      })
+    const requestBody = JSON.stringify({
+      title: article.title,
+      description: article.description,
+      instruction,
+      article,
+      brandName: client.brandName || client.name,
+      brandHandle: client.brandHandle || '',
+      brandColors: client.visualIdentity?.preferredColors || ['#0052FF', '#0A0E17', '#00D2FF'],
+      formats,
+      captionStyle,
+      autoRender,
+      quality,
+      autoHeal,
+      sourceImageUrl,
+      webhookUrl,
+      social360PackageId: safePackageId,
+      clientId: client.id
     });
 
-    const vData = await vRes.json().catch(() => null);
-    if (!vRes.ok) {
-      return res.status(vRes.status).json({ ok: false, error: vData?.error || `Video360 retornou HTTP ${vRes.status}` });
+    const targets = [...new Set([`${video360Url}/api/projects/direct`, `${video360PublicUrl}/api/projects/direct`])];
+    let vRes = null;
+    let vData = null;
+    let lastErr = '';
+
+    for (const target of targets) {
+      try {
+        vRes = await fetch(target, { method: 'POST', headers, body: requestBody });
+        vData = await vRes.json().catch(() => null);
+        if (vRes.ok) break;
+        lastErr = vData?.error || `${target} retornou HTTP ${vRes.status}`;
+      } catch (e) {
+        lastErr = `${target}: ${e.message}`;
+      }
     }
 
-    res.json({ ok: true, video360Project: vData.project, studioUrl: video360PublicUrl });
+    if (!vRes || !vRes.ok || !vData?.project) {
+      return res.status(vRes?.status || 502).json({ ok: false, error: lastErr || 'Falha ao conectar no Video360 Studio.' });
+    }
+
+    const projectUrl = `${video360PublicUrl}/?project=${encodeURIComponent(vData.project.id)}`;
+    res.json({ ok: true, video360Project: vData.project, studioUrl: video360PublicUrl, projectUrl });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
